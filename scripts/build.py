@@ -82,6 +82,10 @@ def validate(library, directory):
     for field in ("name", "components", "tokens"):
         if field not in library:
             errors.append(f"library.json needs a top-level '{field}'")
+    for item in (library.get("source") or {}).get("items", []):
+        if re.match(r"^(/|~|[A-Za-z]:[\\/]|file:)", str(item)):
+            warnings.append(f"source item '{item}' is an absolute path on this machine; LIBRARY.md prints it as is. "
+                            "Use a path relative to the repo or library folder, or a URL")
     for group, tokens in library.get("tokens", {}).items():
         for name, token in tokens.items():
             if not isinstance(token, dict) or not ({"value", "light", "dark"} & set(token)):
@@ -160,7 +164,17 @@ def token_value(token, mode):
     return None
 
 
+def has_two_appearances(library):
+    """True when some token has both a light and a dark value; otherwise the library is one theme."""
+    return any("light" in token and "dark" in token
+               for tokens in library.get("tokens", {}).values() for token in tokens.values())
+
+
 def tokens_css(library):
+    if not has_two_appearances(library):
+        lines = [f"  --{group}-{name}: {token_value(token, 'light')};"
+                 for group, tokens in library.get("tokens", {}).items() for name, token in tokens.items()]
+        return ":root {\n" + "\n".join(lines) + "\n}\n"
     light, dark = [], []
     for group, tokens in library.get("tokens", {}).items():
         for name, token in tokens.items():
@@ -193,7 +207,7 @@ def tokens_tailwind(library):
         for name, token in tokens.items():
             line = f"  --{group}-{name}: {token_value(token, 'light')};"
             (theme if in_tailwind_theme(group, token) else other).append(line)
-            if "dark" in token:
+            if "dark" in token and has_two_appearances(library):
                 dark.append(f"  --{group}-{name}: {token['dark']};")
     css = f"/* {library['name']} tokens for Tailwind v4. Import after tailwindcss: @import \"./tokens.tailwind.css\"; */\n"
     css += "@theme {\n" + "\n".join(theme) + "\n}\n"
