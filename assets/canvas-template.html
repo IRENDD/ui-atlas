@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__ · UI canvas</title>
+<style id="cv-tokens">
+/*__TOKENS_CSS__*/
+</style>
+<style id="cv-library-css">
+/*__LIBRARY_CSS__*/
+</style>
+<!--__HEAD__-->
+<style id="cv-chrome">
+:root {
+  --cv-bg: #f2f2f0; --cv-dot: #d9d9d5; --cv-panel: #ffffff; --cv-ink: #161616; --cv-muted: #74736d;
+  --cv-line: #e3e2de; --cv-accent: #3b5bdb; --cv-shadow: 0 1px 2px rgb(0 0 0 / .05), 0 8px 24px rgb(0 0 0 / .06);
+  --cv-measured: #1d7a4b; --cv-code: #0b7285; --cv-documented: #6a46c4; --cv-observed: #2b5bd0; --cv-inferred: #9a6200;
+  --cv-mono: ui-monospace, "SF Mono", Menlo, monospace;
+  --cv-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+}
+html[data-theme="dark"] {
+  --cv-bg: #0d0d0d; --cv-dot: #262626; --cv-panel: #171717; --cv-ink: #ededeb; --cv-muted: #9a9993;
+  --cv-line: #2a2a29; --cv-accent: #8ea2ff; --cv-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  --cv-measured: #5ccf92; --cv-code: #3bc9db; --cv-documented: #b79bff; --cv-observed: #8aa8ff; --cv-inferred: #e0a640;
+}
+html, body.cv-body { margin: 0; height: 100%; overflow: hidden; background: var(--cv-bg); color: var(--cv-ink); }
+body.cv-body { font: 13px/1.45 var(--cv-sans); -webkit-font-smoothing: antialiased; }
+.cv-viewport {
+  position: fixed; inset: 0; overflow: hidden; touch-action: none; cursor: default;
+  background-color: var(--cv-bg);
+  background-image: radial-gradient(var(--cv-dot) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.cv-viewport.cv-panning { cursor: grabbing; }
+.cv-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.cv-node { position: absolute; left: 0; top: 0; transition: opacity .2s; }
+.cv-node.cv-dim { opacity: .12; }
+.cv-node-head { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; font: 500 12px/1.2 var(--cv-sans); color: var(--cv-muted); white-space: nowrap; }
+.cv-node-head b { color: var(--cv-ink); font-weight: 600; font-size: 14px; }
+.cv-node-head .cv-path { font: 11px var(--cv-mono); opacity: .8; }
+.cv-frame {
+  background: var(--cv-frame-bg, var(--color-bg, #fff)); color: var(--cv-frame-fg, var(--color-fg, #111));
+  border: 1px solid var(--cv-line); border-radius: 14px; padding: 22px 24px 26px;
+  box-shadow: var(--cv-shadow); width: max-content; max-width: 1120px;
+}
+.cv-axis + .cv-axis { margin-top: 22px; }
+.cv-axis-title { font: 600 11px/1 var(--cv-sans); letter-spacing: .02em; color: color-mix(in srgb, var(--cv-frame-fg, var(--color-fg, #111)) 55%, transparent); margin-bottom: 12px; }
+.cv-cells { display: flex; flex-wrap: wrap; gap: 22px 30px; align-items: flex-start; }
+.cv-cell { display: flex; flex-direction: column; gap: 7px; border-radius: 10px; padding: 6px; margin: -6px; outline: 1.5px solid transparent; outline-offset: 0; cursor: pointer; }
+.cv-cell:hover { outline-color: color-mix(in srgb, var(--cv-accent) 45%, transparent); }
+.cv-cell.cv-selected { outline-color: var(--cv-accent); }
+.cv-pair { display: flex; gap: 14px; align-items: flex-start; }
+.cv-stage { min-width: 24px; position: relative; transform: translateZ(0); }
+.cv-ref { display: none; flex-direction: column; gap: 4px; }
+.cv-compare .cv-ref { display: flex; }
+.cv-ref img { display: block; border-radius: 4px; box-shadow: 0 0 0 1px color-mix(in srgb, var(--cv-frame-fg, var(--color-fg, #111)) 14%, transparent); }
+.cv-tag { font: 500 9.5px/1 var(--cv-mono); text-transform: uppercase; letter-spacing: .06em; color: color-mix(in srgb, var(--cv-frame-fg, var(--color-fg, #111)) 45%, transparent); display: none; }
+.cv-compare .cv-tag { display: block; }
+.cv-cap { font: 11px/1.3 var(--cv-mono); color: color-mix(in srgb, var(--cv-frame-fg, var(--color-fg, #111)) 50%, transparent); max-width: 260px; }
+
+.cv-top {
+  position: fixed; top: 14px; left: 14px; display: flex; align-items: center; gap: 12px; z-index: 5;
+  background: var(--cv-panel); border: 1px solid var(--cv-line); border-radius: 12px; padding: 8px 10px 8px 14px; box-shadow: var(--cv-shadow);
+  max-width: calc(100vw - 28px);
+}
+.cv-title { display: flex; flex-direction: column; min-width: 0; }
+.cv-title b { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cv-title span { font-size: 11.5px; color: var(--cv-muted); white-space: nowrap; }
+.cv-search { font: inherit; color: var(--cv-ink); background: var(--cv-bg); border: 1px solid var(--cv-line); border-radius: 8px; padding: 6px 10px; width: 180px; outline: none; }
+.cv-search:focus { border-color: var(--cv-accent); }
+.cv-tools {
+  position: fixed; right: 14px; bottom: 14px; display: flex; align-items: center; gap: 2px; z-index: 5;
+  background: var(--cv-panel); border: 1px solid var(--cv-line); border-radius: 12px; padding: 4px; box-shadow: var(--cv-shadow);
+}
+.cv-btn { font: 500 12px var(--cv-sans); color: var(--cv-ink); background: none; border: 0; border-radius: 8px; height: 30px; min-width: 30px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; }
+.cv-btn:hover { background: var(--cv-bg); }
+.cv-btn[hidden] { display: none; }
+.cv-btn[aria-pressed="true"] { background: color-mix(in srgb, var(--cv-accent) 14%, transparent); color: var(--cv-accent); }
+.cv-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.cv-zoom { font-variant-numeric: tabular-nums; min-width: 48px; }
+.cv-sep { width: 1px; height: 18px; background: var(--cv-line); margin: 0 3px; }
+.cv-hint { position: fixed; left: 14px; bottom: 14px; z-index: 5; font-size: 11.5px; color: var(--cv-muted); }
+.cv-hint kbd { font: 10.5px var(--cv-mono); border: 1px solid var(--cv-line); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--cv-panel); }
+
+.cv-inspector {
+  position: fixed; top: 14px; right: 14px; bottom: 62px; width: min(420px, calc(100vw - 28px)); z-index: 6;
+  background: var(--cv-panel); color: var(--cv-ink); border: 1px solid var(--cv-line); border-radius: 14px; box-shadow: var(--cv-shadow);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.cv-inspector[hidden] { display: none; }
+.cv-ins-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--cv-line); display: flex; gap: 10px; align-items: flex-start; }
+.cv-ins-head > div { flex: 1; min-width: 0; }
+.cv-crumb { font: 11px var(--cv-mono); color: var(--cv-muted); }
+.cv-ins-head h2 { margin: 2px 0 0; font-size: 17px; line-height: 1.25; }
+.cv-ins-body { overflow-y: auto; padding: 4px 18px 20px; }
+.cv-ins-body h3 { font: 600 11px/1 var(--cv-sans); text-transform: uppercase; letter-spacing: .07em; color: var(--cv-muted); margin: 18px 0 8px; }
+.cv-ins-body p { margin: 6px 0; }
+.cv-rules { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+.cv-chip { --chip: var(--cv-observed); display: inline-block; font: 500 9.5px/1 var(--cv-mono); text-transform: uppercase; letter-spacing: .05em; color: var(--chip); border: 1px solid color-mix(in srgb, var(--chip) 40%, transparent); background: color-mix(in srgb, var(--chip) 9%, transparent); border-radius: 99px; padding: 3px 6px 2px; margin-left: 4px; vertical-align: 1px; white-space: nowrap; }
+.cv-chip[data-e="measured"] { --chip: var(--cv-measured); } .cv-chip[data-e="code"] { --chip: var(--cv-code); }
+.cv-chip[data-e="documented"] { --chip: var(--cv-documented); } .cv-chip[data-e="inferred"] { --chip: var(--cv-inferred); }
+.cv-specs { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.cv-specs td { padding: 6px 0; border-bottom: 1px solid var(--cv-line); vertical-align: top; }
+.cv-specs td:first-child { color: var(--cv-muted); padding-right: 12px; width: 38%; }
+.cv-code { position: relative; }
+.cv-code pre { margin: 0; background: var(--cv-bg); border: 1px solid var(--cv-line); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 11.5px/1.55 var(--cv-mono); white-space: pre-wrap; word-break: break-word; max-height: 300px; }
+.cv-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.cv-actions .cv-btn { border: 1px solid var(--cv-line); }
+.cv-toast { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); background: var(--cv-ink); color: var(--cv-bg); padding: 7px 12px; border-radius: 8px; font-size: 12px; z-index: 9; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.cv-toast.cv-show { opacity: 1; }
+@media (max-width: 640px) {
+  .cv-search { width: 110px; }
+  .cv-hint { display: none; }
+  .cv-inspector { top: auto; height: 62vh; bottom: 60px; }
+}
+</style>
+</head>
+<body class="cv-body">
+<div class="cv-viewport" id="cv-viewport"><div class="cv-world" id="cv-world"></div></div>
+
+<header class="cv-top">
+  <div class="cv-title"><b id="cv-name"></b><span id="cv-count"></span></div>
+  <input class="cv-search" id="cv-search" type="search" autocomplete="off" placeholder="Search components" aria-label="Search components">
+</header>
+
+<div class="cv-hint">Drag to pan · pinch or <kbd>ctrl</kbd>+scroll to zoom · <kbd>F</kbd> fit · <kbd>T</kbd> theme · <kbd>C</kbd> compare</div>
+
+<div class="cv-tools" role="toolbar" aria-label="Canvas controls">
+  <button class="cv-btn" id="cv-compare" aria-pressed="false" title="Show source next to rebuild (C)" hidden>
+    <svg viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="1.5"/><rect x="14" y="5" width="7" height="14" rx="1.5"/></svg>Compare</button>
+  <button class="cv-btn" id="cv-theme" title="Light / dark (T)" aria-label="Toggle light and dark">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg></button>
+  <span class="cv-sep"></span>
+  <button class="cv-btn" id="cv-out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+  <button class="cv-btn cv-zoom" id="cv-zoom" title="Reset to 100%">100%</button>
+  <button class="cv-btn" id="cv-in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M6 12h12M12 6v12"/></svg></button>
+  <button class="cv-btn" id="cv-fit" title="Fit all (F)" aria-label="Fit all"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button>
+</div>
+
+<aside class="cv-inspector" id="cv-inspector" hidden aria-label="Component details">
+  <div class="cv-ins-head">
+    <div><div class="cv-crumb" id="cv-crumb"></div><h2 id="cv-ins-title"></h2></div>
+    <button class="cv-btn" id="cv-close" aria-label="Close details"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="cv-ins-body" id="cv-ins-body"></div>
+</aside>
+<div class="cv-toast" id="cv-toast"></div>
+
+<script id="cv-data" type="application/json">__LIBRARY_JSON__</script>
+<script>
+(() => {
+  const library = JSON.parse(document.getElementById("cv-data").textContent);
+  const root = document.documentElement;
+  const viewport = document.getElementById("cv-viewport");
+  const world = document.getElementById("cv-world");
+  const $ = (id) => document.getElementById(id);
+  const view = { x: 0, y: 0, k: 1, touched: false };
+  const nodes = [];
+  let selectedCell = null;
+
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  // ---------- theme ----------
+  const hasDark = Object.values(library.tokens || {}).some((group) => Object.values(group).some((token) => token && "dark" in token));
+  function setTheme(theme) {
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", theme === "dark");
+    try { localStorage.setItem("cv-theme:" + library.name, theme); } catch (error) {}
+  }
+  let storedTheme = null;
+  try { storedTheme = localStorage.getItem("cv-theme:" + library.name); } catch (error) {}
+  const prefersDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+  const params = new URLSearchParams(location.search);
+  if (hasDark) setTheme(params.get("theme") || storedTheme || library.default_theme || (prefersDark ? "dark" : "light"));
+  else { setTheme(library.default_theme || "light"); $("cv-theme").hidden = true; }
+
+  // ---------- render ----------
+  function renderCell(component, axis, item) {
+    const cell = el("div", "cv-cell");
+    cell.tabIndex = 0;
+    const pair = el("div", "cv-pair");
+    if (item.ref) {
+      const refBox = el("div", "cv-ref");
+      refBox.append(el("span", "cv-tag", "source"));
+      const image = new Image();
+      image.src = item.ref.startsWith("asset:") ? (library._assets || {})[item.ref.slice(6)] : item.ref;
+      image.alt = "Source: " + component.name + " " + item.label;
+      if (item.ref_size) { image.width = item.ref_size[0]; image.height = item.ref_size[1]; }
+      refBox.append(image);
+      pair.append(refBox);
+    }
+    const stageBox = el("div", "cv-rebuild");
+    if (item.ref) stageBox.append(el("span", "cv-tag", "rebuild"));
+    const stage = el("div", "cv-stage");
+    if (item.width) stage.style.width = item.width + "px";
+    if (item.height) { stage.style.height = item.height + "px"; stage.style.overflow = "hidden"; }
+    if (item.bg) { stage.style.background = item.bg; stage.style.padding = "12px"; stage.style.borderRadius = "8px"; }
+    stage.innerHTML = item.html;
+    stageBox.append(stage);
+    pair.append(stageBox);
+    cell.append(pair, el("div", "cv-cap", item.label + (item.state ? " · " + item.state : "")));
+    cell.addEventListener("keydown", (event) => { if (event.key === "Enter") select(cell, component, axis, item); });
+    cell._select = () => select(cell, component, axis, item);
+    return cell;
+  }
+
+  function renderComponent(component) {
+    const node = el("section", "cv-node");
+    node.dataset.search = [component.name, component.category, component.id, component.purpose, ...(component.variants || []).flatMap((axis) => [axis.axis, ...axis.items.map((item) => item.label)])].join(" ").toLowerCase();
+    const head = el("div", "cv-node-head");
+    head.append(el("span", null, component.category), el("b", null, component.name));
+    if (component.source_path) head.append(el("span", "cv-path", component.source_path));
+    const frame = el("div", "cv-frame");
+    for (const axis of component.variants || []) {
+      const block = el("div", "cv-axis");
+      block.append(el("div", "cv-axis-title", axis.axis));
+      const cells = el("div", "cv-cells");
+      for (const item of axis.items) cells.append(renderCell(component, axis, item));
+      block.append(cells);
+      frame.append(block);
+    }
+    node.append(head, frame);
+    node._category = component.category;
+    return node;
+  }
+
+  const components = library.components || [];
+  const categoryOrder = [];
+  for (const component of components) if (!categoryOrder.includes(component.category)) categoryOrder.push(component.category);
+  const ordered = categoryOrder.flatMap((category) => components.filter((component) => component.category === category));
+  for (const component of ordered) {
+    const node = renderComponent(component);
+    world.append(node);
+    nodes.push(node);
+  }
+  const variantCount = components.reduce((sum, component) => sum + (component.variants || []).reduce((count, axis) => count + axis.items.length, 0), 0);
+  $("cv-name").textContent = library.name;
+  $("cv-count").textContent = `${components.length} components · ${variantCount} variants` + (library.source && library.source.kind ? ` · from ${library.source.kind}` : "");
+  document.title = library.name + " · UI canvas";
+  if (components.some((component) => (component.variants || []).some((axis) => axis.items.some((item) => item.ref)))) $("cv-compare").hidden = false;
+
+  // Snippets are specimens: links and forms must not navigate away from the canvas.
+  world.addEventListener("click", (event) => { if (event.target.closest("a, button[type=submit], input[type=submit]")) event.preventDefault(); }, true);
+  world.addEventListener("submit", (event) => event.preventDefault(), true);
+
+  // ---------- layout: category columns, split when a column gets too tall ----------
+  const GAP_X = 72, GAP_Y = 56;
+  let bounds = { w: 0, h: 0 };
+  function layout() {
+    const sizes = nodes.map((node) => ({ node, w: node.offsetWidth, h: node.offsetHeight }));
+    const area = sizes.reduce((sum, size) => sum + (size.w + GAP_X) * (size.h + GAP_Y), 0);
+    const aspect = Math.max(viewport.clientWidth / Math.max(viewport.clientHeight, 1), 0.6);
+    const target = Math.max(Math.sqrt(area / aspect), ...sizes.map((size) => size.h));
+    const columns = [];
+    let column = null;
+    for (const size of sizes) {
+      const newCategory = column && column.category !== size.node._category;
+      if (!column || column.h + size.h > target * 1.05 || (newCategory && column.h > target * 0.45)) {
+        column = { items: [], h: 0, w: 0, category: size.node._category };
+        columns.push(column);
+      }
+      column.items.push(size);
+      column.h += size.h + GAP_Y;
+      column.w = Math.max(column.w, size.w);
+      column.category = size.node._category;
+    }
+    let x = 0, maxH = 0;
+    for (const col of columns) {
+      let y = 0;
+      for (const size of col.items) {
+        size.node.style.transform = `translate(${x}px, ${y}px)`;
+        y += size.h + GAP_Y;
+      }
+      maxH = Math.max(maxH, y - GAP_Y);
+      x += col.w + GAP_X;
+    }
+    bounds = { w: Math.max(x - GAP_X, 1), h: Math.max(maxH, 1) };
+    world.style.width = bounds.w + "px";
+    world.style.height = bounds.h + "px";
+  }
+
+  // ---------- view ----------
+  function apply() {
+    world.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
+    $("cv-zoom").textContent = Math.round(view.k * 100) + "%";
+  }
+  function zoomAt(clientX, clientY, factor) {
+    const k = Math.min(4, Math.max(0.04, view.k * factor));
+    const ratio = k / view.k;
+    view.x = clientX - (clientX - view.x) * ratio;
+    view.y = clientY - (clientY - view.y) * ratio;
+    view.k = k;
+    view.touched = true;
+    apply();
+  }
+  function fitTo(rect) {
+    const pad = 72, topPad = 70;
+    const width = viewport.clientWidth - pad * 2, height = viewport.clientHeight - pad - topPad;
+    view.k = Math.min(1, Math.max(0.04, Math.min(width / rect.w, height / rect.h)));
+    view.x = pad + (width - rect.w * view.k) / 2 - rect.x * view.k;
+    view.y = topPad + (height - rect.h * view.k) / 2 - rect.y * view.k;
+    apply();
+  }
+  const fitAll = () => fitTo({ x: 0, y: 0, w: bounds.w, h: bounds.h });
+  function fitNodes(list) {
+    if (!list.length) return;
+    const rects = list.map((node) => {
+      const match = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(node.style.transform) || [0, 0, 0];
+      return { x: +match[1], y: +match[2], w: node.offsetWidth, h: node.offsetHeight };
+    });
+    const x = Math.min(...rects.map((r) => r.x)), y = Math.min(...rects.map((r) => r.y));
+    fitTo({ x, y, w: Math.max(...rects.map((r) => r.x + r.w)) - x, h: Math.max(...rects.map((r) => r.y + r.h)) - y });
+  }
+
+  // ---------- input ----------
+  viewport.addEventListener("wheel", (event) => {
+    event.preventDefault();
+    if (event.ctrlKey || event.metaKey) zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * 0.0085));
+    else { view.x -= event.deltaX; view.y -= event.deltaY; view.touched = true; view.manual = true; apply(); }
+  }, { passive: false });
+
+  const pointers = new Map();
+  let drag = null, pinch = null;
+  viewport.addEventListener("pointerdown", (event) => {
+    if (event.button !== 0 && event.button !== 1) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), k: view.k };
+      drag = null;
+    } else {
+      drag = { x: event.clientX, y: event.clientY, vx: view.x, vy: view.y, moved: false, target: event.target, id: event.pointerId };
+    }
+  });
+  window.addEventListener("pointermove", (event) => {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+    if (pinch && pointers.size === 2) {
+      const [a, b] = [...pointers.values()];
+      const factor = (pinch.k * Math.hypot(a.x - b.x, a.y - b.y) / pinch.distance) / view.k;
+      zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, factor);
+      return;
+    }
+    if (!drag) return;
+    const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+    if (!drag.moved && Math.hypot(dx, dy) > 4) {
+      drag.moved = true;
+      viewport.classList.add("cv-panning");
+      try { viewport.setPointerCapture(drag.id); } catch (error) {}
+    }
+    if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; view.touched = true; view.manual = true; apply(); }
+  });
+  function endPointer(event) {
+    pointers.delete(event.pointerId);
+    if (pointers.size < 2) pinch = null;
+    if (!drag || drag.id !== event.pointerId) return;
+    viewport.classList.remove("cv-panning");
+    if (!drag.moved) {
+      const cell = drag.target.closest && drag.target.closest(".cv-cell");
+      if (cell && cell._select) cell._select();
+    }
+    drag = null;
+  }
+  window.addEventListener("pointerup", endPointer);
+  window.addEventListener("pointercancel", endPointer);
+
+  // ---------- inspector ----------
+  function chip(evidence) {
+    const tag = el("span", "cv-chip", evidence || "unlabeled");
+    tag.dataset.e = evidence || "";
+    return tag;
+  }
+  function toast(message) {
+    const node = $("cv-toast");
+    node.textContent = message;
+    node.classList.add("cv-show");
+    clearTimeout(node._timer);
+    node._timer = setTimeout(() => node.classList.remove("cv-show"), 1400);
+  }
+  async function copy(text, message) {
+    try { await navigator.clipboard.writeText(text); toast(message); }
+    catch (error) {
+      const area = el("textarea"); area.value = text; document.body.append(area); area.select();
+      try { document.execCommand("copy"); toast(message); } catch (inner) { toast("Copy failed"); }
+      area.remove();
+    }
+  }
+  function promptFor(component, axis, item) {
+    const lines = [`Component: ${component.name} (${component.category}) — ${axis.axis}: ${item.label}`, `Library: ${library.name}`, "", component.purpose];
+    if (component.when_to_use) lines.push("Use it for: " + component.when_to_use);
+    if ((component.rules || []).length) lines.push("", "Rules:", ...component.rules.map((rule) => `- ${rule.text} (${rule.evidence})`));
+    if ((component.specs || []).length) lines.push("", "Specs:", ...component.specs.map((spec) => `- ${spec.property}: ${spec.value} (${spec.evidence})`));
+    lines.push("", "HTML (uses tokens.css variables):", item.html.trim());
+    return lines.join("\n");
+  }
+  function select(cell, component, axis, item) {
+    if (selectedCell) selectedCell.classList.remove("cv-selected");
+    selectedCell = cell;
+    cell.classList.add("cv-selected");
+    $("cv-crumb").textContent = `${component.category} › ${axis.axis} › ${item.label}`;
+    $("cv-ins-title").textContent = component.name;
+    const body = $("cv-ins-body");
+    body.replaceChildren();
+    body.append(el("p", null, component.purpose));
+    if (component.when_to_use) { const p = el("p"); p.append(el("b", null, "Use it for: "), component.when_to_use); body.append(p); }
+    if (item.note) body.append(el("p", null, item.note));
+    if ((component.rules || []).length) {
+      body.append(el("h3", null, "Rules"));
+      const list = el("ul", "cv-rules");
+      for (const rule of component.rules) { const li = el("li", null, rule.text); li.append(chip(rule.evidence)); list.append(li); }
+      body.append(list);
+    }
+    if ((component.specs || []).length) {
+      body.append(el("h3", null, "Specifications"));
+      const table = el("table", "cv-specs");
+      for (const spec of component.specs) {
+        const row = el("tr");
+        const valueCell = el("td", null, spec.value);
+        valueCell.append(chip(spec.evidence));
+        row.append(el("td", null, spec.property), valueCell);
+        table.append(row);
+      }
+      body.append(table);
+    }
+    body.append(el("h3", null, "HTML"));
+    const code = el("div", "cv-code");
+    code.append(el("pre", null, item.html.trim()));
+    const actions = el("div", "cv-actions");
+    const copyHtml = el("button", "cv-btn", "Copy HTML");
+    copyHtml.onclick = () => copy(item.html.trim(), "HTML copied");
+    const copyPrompt = el("button", "cv-btn", "Copy for AI");
+    copyPrompt.onclick = () => copy(promptFor(component, axis, item), "Spec + HTML copied");
+    actions.append(copyHtml, copyPrompt);
+    if (component.code) {
+      body.append(code, actions, el("h3", null, "Usage in code"));
+      body.append(Object.assign(el("div", "cv-code"), { innerHTML: "" }));
+      body.lastChild.append(el("pre", null, component.code.trim()));
+    } else {
+      body.append(code, actions);
+    }
+    $("cv-inspector").hidden = false;
+  }
+  function closeInspector() {
+    $("cv-inspector").hidden = true;
+    if (selectedCell) selectedCell.classList.remove("cv-selected");
+    selectedCell = null;
+  }
+  $("cv-close").onclick = closeInspector;
+
+  // ---------- controls ----------
+  const toggleCompare = () => {
+    const on = !world.classList.contains("cv-compare");
+    world.classList.toggle("cv-compare", on);
+    $("cv-compare").setAttribute("aria-pressed", String(on));
+  };
+  const toggleTheme = () => { if (hasDark) setTheme(root.dataset.theme === "dark" ? "light" : "dark"); };
+  const centerZoom = (factor) => zoomAt(viewport.clientWidth / 2, viewport.clientHeight / 2, factor);
+  $("cv-compare").onclick = toggleCompare;
+  $("cv-theme").onclick = toggleTheme;
+  $("cv-in").onclick = () => centerZoom(1.25);
+  $("cv-out").onclick = () => centerZoom(0.8);
+  $("cv-zoom").onclick = () => centerZoom(1 / view.k);
+  $("cv-fit").onclick = fitAll;
+
+  $("cv-search").addEventListener("input", (event) => {
+    const query = event.target.value.trim().toLowerCase();
+    const matches = [];
+    for (const node of nodes) {
+      const hit = !query || node.dataset.search.includes(query);
+      node.classList.toggle("cv-dim", !hit);
+      if (hit) matches.push(node);
+    }
+    if (query && matches.length) fitNodes(matches);
+    if (!query) fitAll();
+  });
+
+  window.addEventListener("keydown", (event) => {
+    if (event.target.closest("input, textarea, [contenteditable]")) {
+      if (event.key === "Escape") event.target.blur();
+      return;
+    }
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const key = event.key.toLowerCase();
+    if (key === "f") fitAll();
+    else if (key === "t") toggleTheme();
+    else if (key === "c" && !$("cv-compare").hidden) toggleCompare();
+    else if (key === "0") centerZoom(1 / view.k);
+    else if (key === "=" || key === "+") centerZoom(1.25);
+    else if (key === "-") centerZoom(0.8);
+    else if (key === "/") { event.preventDefault(); $("cv-search").focus(); }
+    else if (key === "escape") closeInspector();
+  });
+
+  // ---------- boot ----------
+  let scheduled = false;
+  const relayout = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      layout();
+      if (!view.touched) fitAll();
+      else if (params.get("focus") && !view.manual) focusComponent(params.get("focus"), parseFloat(params.get("zoom")) || 0);
+    });
+  };
+  function focusComponent(id, zoom) {
+    const index = ordered.findIndex((component) => component.id === id);
+    if (index < 0) return false;
+    const node = nodes[index];
+    const match = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(node.style.transform) || [0, 0, 0];
+    if (zoom) {
+      view.k = zoom;
+      view.x = 40 - (+match[1]) * zoom;
+      view.y = 80 - (+match[2]) * zoom;
+      apply();
+    } else fitNodes([node]);
+    view.touched = true;
+    return true;
+  }
+  // For scripted checks: canvas.focus("button", 1) shows one frame at 100%.
+  window.canvas = { focus: focusComponent, fitAll, setView: (x, y, k) => { Object.assign(view, { x, y, k, touched: true }); apply(); }, view };
+
+  layout();
+  fitAll();
+  if (params.get("compare") === "1" && !$("cv-compare").hidden) toggleCompare();
+  if (params.get("focus")) focusComponent(params.get("focus"), parseFloat(params.get("zoom")) || 0);
+  if ("ResizeObserver" in window) { const observer = new ResizeObserver(relayout); nodes.forEach((node) => observer.observe(node)); }
+  window.addEventListener("resize", () => { if (!view.touched) fitAll(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>__TITLE__ · UI library</title>
+<style id="lx-tokens">
+/*__TOKENS_CSS__*/
+</style>
+<style id="lx-library-css">
+/*__LIBRARY_CSS__*/
+</style>
+<!--__HEAD__-->
+<style id="lx-chrome">
+:root {
+  --lx-bg: #ffffff; --lx-panel: #f5f5f7; --lx-panel-2: #ececf0; --lx-ink: #1d1d1f; --lx-muted: #6e6e73; --lx-faint: #86868b;
+  --lx-line: #e3e3e8; --lx-line-strong: #d2d2d7; --lx-link: #0066cc; --lx-accent: #0071e3;
+  --lx-measured: #1d7a4b; --lx-code: #0b7285; --lx-documented: #6a46c4; --lx-observed: #2b5bd0; --lx-inferred: #9a6200; --lx-bug: #c0262d;
+  --lx-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "Segoe UI", Roboto, Inter, sans-serif;
+  --lx-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", "Segoe UI", Roboto, Inter, sans-serif;
+  --lx-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --lx-rail: 288px; --lx-measure: 720px; --lx-wide: 980px;
+  --lx-stage-bg: var(--cv-frame-bg, var(--color-bg, #ffffff));
+  --lx-stage-fg: var(--cv-frame-fg, var(--color-fg, #111111));
+  color-scheme: light;
+}
+html[data-chrome="dark"] {
+  --lx-bg: #000000; --lx-panel: #161617; --lx-panel-2: #1f1f21; --lx-ink: #f5f5f7; --lx-muted: #a1a1a6; --lx-faint: #86868b;
+  --lx-line: #2a2a2d; --lx-line-strong: #3a3a3d; --lx-link: #2997ff; --lx-accent: #2997ff;
+  --lx-measured: #5ccf92; --lx-code: #3bc9db; --lx-documented: #b79bff; --lx-observed: #8aa8ff; --lx-inferred: #e0a640; --lx-bug: #ff6961;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body.lx-body { margin: 0; background: var(--lx-bg); color: var(--lx-ink); }
+body.lx-body { font: 17px/1.53 var(--lx-sans); letter-spacing: -0.012em; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+.lx-body a { color: var(--lx-link); text-decoration: none; }
+.lx-body a:hover { text-decoration: underline; }
+:where(.lx-body) button { font: inherit; color: inherit; }
+.lx-body :focus-visible { outline: 2px solid var(--lx-accent); outline-offset: 2px; border-radius: 6px; }
+.lx-body [hidden] { display: none !important; }
+
+/* shell */
+.lx-shell { display: grid; grid-template-columns: var(--lx-rail) minmax(0, 1fr); min-height: 100vh; }
+.lx-rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; border-right: 1px solid var(--lx-line); padding: 26px 16px 24px; display: flex; flex-direction: column; gap: 18px; background: var(--lx-bg); }
+.lx-brand { display: block; padding: 0 10px; color: var(--lx-ink) !important; text-decoration: none !important; }
+.lx-brand b { display: block; font: 700 20px/1.15 var(--lx-display); letter-spacing: -0.02em; }
+.lx-brand span { display: block; font-size: 12.5px; color: var(--lx-muted); margin-top: 3px; letter-spacing: 0; }
+.lx-search { width: 100%; font: 14px var(--lx-sans); color: var(--lx-ink); background: var(--lx-panel); border: 1px solid transparent; border-radius: 10px; padding: 8px 12px; outline: none; }
+.lx-search:focus { border-color: var(--lx-accent); background: var(--lx-bg); }
+.lx-nav { display: flex; flex-direction: column; gap: 20px; flex: 1; }
+.lx-nav-group { display: flex; flex-direction: column; gap: 1px; }
+.lx-nav-title { font: 600 12px/1.2 var(--lx-sans); color: var(--lx-faint); letter-spacing: 0.01em; padding: 0 10px 6px; }
+.lx-nav a { display: block; padding: 6px 10px; border-radius: 8px; color: var(--lx-ink); font-size: 14.5px; line-height: 1.3; letter-spacing: -0.01em; }
+.lx-nav a:hover { background: var(--lx-panel); text-decoration: none; }
+.lx-nav a[aria-current="page"] { background: var(--lx-panel); font-weight: 600; }
+.lx-nav a.lx-hide { display: none; }
+.lx-rail-foot { display: flex; gap: 4px; background: var(--lx-panel); border-radius: 10px; padding: 3px; }
+.lx-rail-foot button { flex: 1; border: 0; background: none; border-radius: 8px; padding: 6px 0; font-size: 13px; cursor: pointer; color: var(--lx-muted); }
+.lx-rail-foot button[aria-pressed="true"] { background: var(--lx-bg); color: var(--lx-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.lx-topbar { display: none; }
+
+.lx-main { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 40px; padding: 56px clamp(20px, 5vw, 72px) 120px; }
+.lx-article { min-width: 0; max-width: var(--lx-wide); container-type: inline-size; }
+.lx-toc { position: sticky; top: 56px; align-self: start; font-size: 13px; }
+.lx-toc-title { font-weight: 600; color: var(--lx-faint); font-size: 12px; margin-bottom: 8px; }
+.lx-toc button { display: block; text-align: left; width: 100%; border: 0; background: none; padding: 4px 0 4px 12px; border-left: 2px solid var(--lx-line); color: var(--lx-muted); cursor: pointer; font-size: 13px; line-height: 1.35; }
+.lx-toc button.lx-on { color: var(--lx-ink); border-left-color: var(--lx-ink); font-weight: 600; }
+
+/* article type */
+.lx-crumbs { font-size: 14px; color: var(--lx-muted); margin-bottom: 10px; }
+.lx-crumbs a { color: var(--lx-muted); }
+.lx-article h1 { font: 700 clamp(36px, 5vw, 56px)/1.05 var(--lx-display); letter-spacing: -0.035em; margin: 0 0 18px; max-width: var(--lx-measure); text-wrap: balance; }
+.lx-lead { font-size: 21px; line-height: 1.45; letter-spacing: -0.017em; color: var(--lx-ink); max-width: var(--lx-measure); margin: 0 0 14px; }
+.lx-article p, .lx-article ul, .lx-article ol { max-width: var(--lx-measure); }
+.lx-article h2 { font: 700 32px/1.12 var(--lx-display); letter-spacing: -0.025em; margin: 76px 0 18px; scroll-margin-top: 24px; text-wrap: balance; }
+.lx-article h3 { font: 600 21px/1.25 var(--lx-display); letter-spacing: -0.017em; margin: 40px 0 12px; }
+.lx-muted { color: var(--lx-muted); }
+.lx-meta { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; }
+.lx-pill { font-size: 13px; color: var(--lx-muted); background: var(--lx-panel); border-radius: 999px; padding: 5px 12px; letter-spacing: -0.005em; }
+.lx-pill code, .lx-article code { font: 0.86em var(--lx-mono); }
+.lx-article p code, .lx-article li code, .lx-article td code { background: var(--lx-panel); padding: 1px 6px; border-radius: 5px; }
+
+/* chips */
+.lx-chip { --chip: var(--lx-observed); display: inline-flex; align-items: center; gap: 5px; font: 500 12px/1 var(--lx-sans); letter-spacing: 0; color: var(--lx-faint); white-space: nowrap; vertical-align: 1px; }
+.lx-chip::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--chip); flex: none; }
+.lx-chip[data-e="measured"] { --chip: var(--lx-measured); } .lx-chip[data-e="code"] { --chip: var(--lx-code); }
+.lx-chip[data-e="documented"] { --chip: var(--lx-documented); } .lx-chip[data-e="inferred"] { --chip: var(--lx-inferred); }
+
+/* specimens */
+.lx-hero { margin: 40px 0 8px; }
+.lx-hero .lx-stage { min-height: 340px; border-radius: 28px; padding: 48px 32px; }
+.lx-stage { position: relative; display: flex; align-items: center; justify-content: center; background: var(--lx-stage-bg); color: var(--lx-stage-fg); border-radius: 18px; padding: 36px 24px; overflow: hidden; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lx-stage-fg) 8%, transparent); }
+.lx-stage .cv-stage { position: relative; }
+.lx-fit { position: relative; flex: none; }
+.lx-fit > .cv-stage { transform-origin: 0 0; }
+.lx-scale { position: absolute; top: 10px; right: 12px; font: 500 11px var(--lx-mono); color: color-mix(in srgb, var(--lx-stage-fg) 45%, transparent); }
+.lx-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 14px 0 8px; }
+.lx-tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lx-tile.lx-span { grid-column: 1 / -1; }
+.lx-tile .lx-stage { min-height: 112px; padding: 22px 16px; }
+.lx-tile figcaption { font-size: 13.5px; line-height: 1.35; color: var(--lx-muted); text-align: center; padding: 0 6px; }
+.lx-tile figcaption b { color: var(--lx-ink); font-weight: 600; }
+.lx-tile { margin: 0; }
+.lx-src { display: none; flex-direction: column; align-items: center; gap: 6px; background: var(--lx-panel); border-radius: 16px; padding: 18px; }
+.lx-compare .lx-src { display: flex; justify-content: center; }
+@container (min-width: 640px) {
+  .lx-compare .lx-tile.lx-span { display: grid; grid-template-columns: 1fr 1fr; column-gap: 14px; }
+  .lx-compare .lx-tile.lx-span figcaption { grid-column: 1 / -1; }
+  .lx-compare .lx-tile.lx-span .lx-src, .lx-compare .lx-tile.lx-span .lx-stage { min-height: 0; padding: 32px 16px; }
+}
+.lx-src img { display: block; max-width: 100%; height: auto; border-radius: 6px; cursor: zoom-in; }
+.lx-tag { font: 600 10px/1 var(--lx-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--lx-faint); }
+.lx-tile .lx-rebuild-tag { display: none; }
+.lx-compare .lx-tile .lx-rebuild-tag { display: block; position: absolute; top: 12px; left: 14px; color: color-mix(in srgb, var(--lx-stage-fg) 45%, transparent); }
+.lx-toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--lx-muted); cursor: pointer; user-select: none; margin-left: 12px; vertical-align: 6px; }
+.lx-switch { width: 38px; height: 22px; border-radius: 999px; background: var(--lx-line-strong); position: relative; transition: background .2s; border: 0; padding: 0; cursor: pointer; }
+.lx-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / .25); transition: transform .2s; }
+.lx-switch[aria-checked="true"] { background: #34c759; }
+.lx-switch[aria-checked="true"]::after { transform: translateX(16px); }
+
+/* lists, rules, tables */
+.lx-anatomy { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; counter-reset: part; }
+.lx-anatomy li { counter-increment: part; display: grid; grid-template-columns: 28px 1fr; gap: 12px; align-items: baseline; }
+.lx-anatomy li::before { content: counter(part); display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--lx-ink); color: var(--lx-bg); font: 600 12.5px/1 var(--lx-sans); transform: translateY(-2px); }
+.lx-rule { margin: 0 0 18px; }
+.lx-rule b { font-weight: 600; }
+.lx-rule .lx-chip { margin-left: 6px; }
+.lx-table-wrap { overflow-x: auto; margin: 16px 0; max-width: var(--lx-wide); }
+.lx-table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.4; }
+.lx-table th { text-align: left; font-weight: 600; font-size: 13px; color: var(--lx-muted); padding: 0 16px 10px 0; border-bottom: 1px solid var(--lx-line-strong); }
+.lx-table td { padding: 12px 16px 12px 0; border-bottom: 1px solid var(--lx-line); vertical-align: top; font-variant-numeric: tabular-nums; }
+.lx-table td:first-child { font-weight: 500; }
+
+/* code */
+.lx-codebox { background: var(--lx-panel); border-radius: 18px; overflow: hidden; margin: 16px 0; max-width: var(--lx-wide); }
+.lx-codebar { display: flex; align-items: center; gap: 8px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--lx-line); flex-wrap: wrap; }
+.lx-codebar select { font: 14px var(--lx-sans); color: var(--lx-ink); background: var(--lx-bg); border: 1px solid var(--lx-line-strong); border-radius: 8px; padding: 5px 8px; max-width: 100%; }
+.lx-codebar .lx-grow { flex: 1; }
+.lx-codebar > span { font-size: 13.5px; }
+.lx-btn { border: 0; background: var(--lx-bg); color: var(--lx-ink); border-radius: 999px; padding: 6px 14px; font-size: 13.5px; font-weight: 500; cursor: pointer; box-shadow: inset 0 0 0 1px var(--lx-line-strong); }
+.lx-btn:hover { box-shadow: inset 0 0 0 1px var(--lx-ink); }
+.lx-btn.lx-primary { background: var(--lx-accent); color: #fff; box-shadow: none; }
+.lx-codebox pre { margin: 0; padding: 18px 20px; overflow-x: auto; font: 13px/1.6 var(--lx-mono); white-space: pre-wrap; word-break: break-word; max-height: 420px; }
+
+/* home */
+.lx-eyebrow { font-size: 17px; font-weight: 600; color: var(--lx-muted); margin-bottom: 8px; }
+.lx-article h1.lx-home-title { font-size: clamp(44px, 7.4vw, 84px); line-height: 1; letter-spacing: -0.05em; margin-bottom: 22px; }
+.lx-stats { display: flex; flex-wrap: wrap; gap: 14px 44px; margin: 30px 0 0; }
+.lx-stat b { display: block; font: 700 44px/1 var(--lx-display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.lx-stat span { display: block; font-size: 14px; color: var(--lx-muted); margin-top: 6px; }
+.lx-provenance { font-size: 14px; color: var(--lx-faint); margin: 18px 0 0 !important; }
+.lx-h2row { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; max-width: var(--lx-wide); }
+.lx-h2row h2 { margin-bottom: 0 !important; }
+.lx-steppers { display: flex; gap: 8px; padding-bottom: 4px; }
+.lx-step { width: 34px; height: 34px; border: 0; border-radius: 50%; background: var(--lx-panel); color: var(--lx-ink); font: 500 20px/1 var(--lx-display); padding: 0 0 2px; cursor: pointer; }
+.lx-step:hover:not(:disabled) { background: var(--lx-panel-2); }
+.lx-step:disabled { opacity: .35; cursor: default; }
+.lx-carousel { list-style: none; counter-reset: principle; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, calc((100% - 24px) / 3)); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 0; margin: 18px 0 0; max-width: var(--lx-wide) !important; }
+.lx-carousel::-webkit-scrollbar { display: none; }
+.lx-peek { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 56px), transparent); }
+.lx-carousel li { counter-increment: principle; scroll-snap-align: start; background: var(--lx-panel); border-radius: 22px; padding: 20px 22px 22px; font-size: 15.5px; line-height: 1.45; margin: 0; }
+.lx-carousel li::before { content: counter(principle, decimal-leading-zero); display: block; font: 700 30px/1 var(--lx-display); letter-spacing: -0.03em; color: var(--lx-accent); margin-bottom: 16px; }
+.lx-fold { max-width: var(--lx-wide); }
+.lx-more { display: block; margin: 10px 0 0; border: 0; background: none; padding: 4px 0; color: var(--lx-link); font-size: 15px; cursor: pointer; }
+.lx-more:hover { text-decoration: underline; }
+.lx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; margin-top: 18px; }
+.lx-card { display: flex; flex-direction: column; border-radius: 20px; background: var(--lx-panel); overflow: hidden; color: var(--lx-ink) !important; text-decoration: none !important; transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s; }
+.lx-card:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgb(0 0 0 / .08); }
+.lx-card .lx-stage { height: 168px; border-radius: 0; padding: 18px; pointer-events: none; }
+.lx-index { grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 12px; }
+.lx-index .lx-card { border-radius: 16px; }
+.lx-index .lx-card .lx-stage { height: 104px; padding: 12px; }
+.lx-index .lx-card-body { padding: 10px 14px 12px; }
+.lx-index .lx-card-body b { font-size: 15px; }
+.lx-index .lx-card-body small { display: block; font-size: 12px; color: var(--lx-faint); margin-bottom: 1px; }
+.lx-index .lx-card-body span { -webkit-line-clamp: 1; font-size: 13px; }
+/* foundations at a glance */
+.lx-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; margin-top: 16px; background: var(--lx-line); border-radius: 20px; overflow: hidden; max-width: var(--lx-wide); }
+.lx-glance a { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px; background: var(--lx-panel); color: var(--lx-ink) !important; text-decoration: none !important; min-width: 0; }
+.lx-glance a:hover { background: var(--lx-panel-2); }
+.lx-glance-viz { height: 56px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; align-content: center; overflow: hidden; }
+.lx-glance-viz i { display: block; width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1px var(--lx-line-strong); }
+.lx-glance-viz .lx-aa { font: 600 34px/1 var(--lx-display); letter-spacing: -0.02em; }
+.lx-glance-viz .lx-aa + .lx-aa { opacity: .55; font-size: 24px; } .lx-glance-viz .lx-aa + .lx-aa + .lx-aa { opacity: .35; font-size: 17px; }
+.lx-glance b { font-size: 15px; font-weight: 600; display: block; }
+.lx-glance span { font-size: 13px; color: var(--lx-muted); }
+.lx-card-body { padding: 14px 18px 18px; }
+.lx-card-body b { display: block; font-size: 17px; font-weight: 600; letter-spacing: -0.015em; }
+.lx-card-body span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.4; color: var(--lx-muted); margin-top: 3px; }
+.lx-ai { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 22px; align-items: center; color: #f5f5f7; border-radius: 28px; padding: 30px 32px; margin-top: 18px; max-width: var(--lx-wide); background: radial-gradient(90% 160% at 100% 0%, color-mix(in srgb, var(--lx-accent) 42%, transparent), transparent 60%), radial-gradient(70% 120% at 0% 100%, rgb(175 82 222 / .22), transparent 60%), #0a0a0b; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); }
+.lx-ai p { margin: 6px 0 0; color: #a1a1a6; font-size: 15px; }
+.lx-ai-title { display: block; font: 700 24px/1.2 var(--lx-display); letter-spacing: -0.025em; }
+.lx-ai .lx-btn { background: rgb(255 255 255 / .1); color: #f5f5f7; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+.lx-ai .lx-btn:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .5); }
+.lx-ai .lx-btn.lx-primary { background: #f5f5f7; color: #000; box-shadow: none; }
+
+/* foundations */
+.lx-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 4px 14px; margin-top: 14px; max-width: var(--lx-wide); }
+.lx-color { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: start; padding: 8px; margin: 0 -8px; border: 0; background: none; border-radius: 12px; text-align: left; font: inherit; color: inherit; cursor: copy; }
+.lx-color:hover { background: var(--lx-panel); }
+.lx-color-chip { width: 44px; height: 44px; border-radius: 11px; overflow: hidden; display: flex; box-shadow: inset 0 0 0 1px var(--lx-line-strong); }
+.lx-color-chip i { flex: 1; }
+.lx-color-chip.lx-split i:last-child { clip-path: polygon(100% 0, 100% 100%, 0 100%); margin-left: -44px; flex: none; width: 44px; }
+.lx-color code { display: block; font: 600 12.5px/1.35 var(--lx-mono); word-break: break-all; }
+.lx-color .lx-hex { display: flex; align-items: center; gap: 6px; font: 11.5px/1.5 var(--lx-mono); color: var(--lx-muted); }
+.lx-color .lx-use { font-size: 12.5px; line-height: 1.35; color: var(--lx-muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 1px; }
+.lx-dot { --chip: var(--lx-observed); width: 6px; height: 6px; border-radius: 50%; background: var(--chip); display: inline-block; flex: none; }
+.lx-dot[data-e="measured"] { --chip: var(--lx-measured); } .lx-dot[data-e="code"] { --chip: var(--lx-code); }
+.lx-dot[data-e="documented"] { --chip: var(--lx-documented); } .lx-dot[data-e="inferred"] { --chip: var(--lx-inferred); }
+.lx-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 10px; }
+/* Evidence is for checking, not reading: hidden on the pages until asked for. The AI files always carry it. */
+html[data-evidence="hide"] .lx-article .lx-dot, html[data-evidence="hide"] .lx-article .lx-chip, html[data-evidence="hide"] .lx-article .lx-legend { display: none; }
+.lx-evi { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--lx-muted); padding: 2px 4px; cursor: pointer; user-select: none; }
+.lx-swatch { border-radius: 18px; overflow: hidden; background: var(--lx-panel); }
+.lx-swatch-color { height: 104px; display: flex; }
+.lx-swatch-color div { flex: 1; display: flex; align-items: flex-end; padding: 8px 10px; font: 600 10px var(--lx-mono); letter-spacing: .06em; text-transform: uppercase; }
+.lx-swatch-body { padding: 12px 14px 14px; font-size: 13.5px; line-height: 1.4; }
+.lx-swatch-body code { font: 600 12.5px var(--lx-mono); display: block; margin-bottom: 4px; word-break: break-all; }
+.lx-swatch-body .lx-hex { font: 12px var(--lx-mono); color: var(--lx-muted); }
+.lx-type-row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 12px 0 11px; border-bottom: 1px solid var(--lx-line); max-width: var(--lx-wide); }
+.lx-type-row .lx-sample { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--lx-ink); letter-spacing: normal; font-feature-settings: normal; }
+.lx-type-row .lx-spec { font-size: 13px; color: var(--lx-muted); }
+.lx-type-row .lx-spec code { font: 600 12.5px var(--lx-mono); color: var(--lx-ink); margin-right: 8px; }
+.lx-type-row .lx-spec { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; line-height: 1.4; }
+.lx-type-row .lx-spec .lx-use { margin-left: 6px; }
+.lx-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 10px; margin-top: 14px; max-width: var(--lx-wide); }
+.lx-shape { background: var(--lx-panel); border-radius: 16px; padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; font-size: 12.5px; line-height: 1.35; }
+.lx-shape .lx-viz { height: 64px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; }
+.lx-shape > div:last-child:not(.lx-viz) { color: var(--lx-muted); }
+.lx-ruler { margin-top: 14px; max-width: var(--lx-wide); }
+.lx-ruler-row { display: grid; grid-template-columns: minmax(120px, 200px) 64px minmax(0, 1fr); gap: 14px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--lx-line); font-size: 13px; }
+.lx-ruler-row code { font: 600 12.5px var(--lx-mono); }
+.lx-ruler-row > span { font: 12px var(--lx-mono); color: var(--lx-muted); }
+.lx-ruler-row .lx-ruler-use { display: flex; align-items: center; gap: 12px; min-width: 0; color: var(--lx-muted); }
+.lx-ruler-row .lx-bar { flex: none; }
+.lx-ruler-row .lx-ruler-use span { min-width: 0; overflow-wrap: anywhere; }
+.lx-ruler-row .lx-corner { flex: none; width: 40px; height: 26px; margin: 4px 0 -8px; border-top: 2px solid var(--lx-accent); border-left: 2px solid var(--lx-accent); }
+.lx-shape code { font: 600 12.5px var(--lx-mono); }
+.lx-shape span { color: var(--lx-muted); font: 12px var(--lx-mono); }
+.lx-bar { height: 14px; background: var(--lx-accent); border-radius: 3px; min-width: 2px; }
+
+/* screens */
+.lx-screens { display: flex; gap: 18px; margin-top: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 8px; max-width: var(--lx-wide); }
+.lx-screens figure { scroll-snap-align: start; flex: none; }
+.lx-screens figure { margin: 0; display: flex; flex-direction: column; gap: 10px; align-items: center; }
+.lx-screens img { display: block; cursor: zoom-in; background: var(--lx-panel); }
+.lx-screens img.lx-phone { width: 184px; border-radius: 28px; box-shadow: 0 0 0 1px var(--lx-line-strong), 0 18px 40px rgb(0 0 0 / .12); }
+.lx-screens img.lx-wide { width: min(460px, 80vw); border-radius: 14px; box-shadow: 0 0 0 1px var(--lx-line-strong); }
+.lx-screens figcaption { font-size: 13px; color: var(--lx-muted); max-width: 184px; text-align: center; }
+.lx-screens figure:has(img.lx-wide) figcaption { max-width: min(460px, 80vw); }
+.lx-gaps { list-style: none; padding: 4px 0; margin: 14px 0 0; background: var(--lx-panel); border-radius: 20px; max-width: var(--lx-wide) !important; }
+.lx-gaps li { padding: 10px 20px; font-size: 14px; line-height: 1.45; color: var(--lx-muted); margin: 0; }
+.lx-gaps li + li { border-top: 1px solid var(--lx-line); }
+
+/* pager, lightbox, toast */
+.lx-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 96px; max-width: var(--lx-wide); }
+.lx-pager a { display: flex; flex-direction: column; gap: 2px; padding: 18px 20px; border-radius: 18px; background: var(--lx-panel); color: var(--lx-ink) !important; text-decoration: none !important; }
+.lx-pager a:hover { background: var(--lx-panel-2); }
+.lx-pager small { font-size: 13px; color: var(--lx-muted); }
+.lx-pager span { font-weight: 600; font-size: 17px; }
+.lx-pager .lx-next { grid-column: 2; text-align: right; }
+.lx-lightbox { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 28px; background: color-mix(in srgb, var(--lx-bg) 86%, transparent); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); cursor: zoom-out; }
+.lx-lightbox img { max-height: 92vh; max-width: 100%; border-radius: 22px; box-shadow: 0 30px 80px rgb(0 0 0 / .3); }
+.lx-toast { position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 8px); background: var(--lx-ink); color: var(--lx-bg); padding: 9px 16px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s, transform .2s; pointer-events: none; z-index: 60; }
+.lx-toast.lx-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* rail controls */
+.lx-find { display: flex; align-items: center; gap: 8px; width: 100%; font: 14px var(--lx-sans); color: var(--lx-muted); background: var(--lx-panel); border: 0; border-radius: 10px; padding: 8px 12px; cursor: pointer; text-align: left; }
+.lx-find:hover { color: var(--lx-ink); }
+.lx-find kbd, .lx-pal-foot kbd { margin-left: auto; font: 11.5px var(--lx-mono); color: var(--lx-faint); }
+.lx-foot { display: flex; flex-direction: column; gap: 8px; position: sticky; bottom: -24px; margin: 0 -16px -24px; padding: 12px 16px 24px; background: var(--lx-bg); border-top: 1px solid var(--lx-line); }
+.lx-foot-label { font-size: 12px; color: var(--lx-faint); padding: 0 4px; }
+.lx-seg { display: flex; gap: 4px; background: var(--lx-panel); border-radius: 10px; padding: 3px; }
+.lx-seg button { flex: 1; border: 0; background: none; border-radius: 8px; padding: 6px 10px; font-size: 13px; cursor: pointer; color: var(--lx-muted); white-space: nowrap; }
+.lx-seg button[aria-pressed="true"] { background: var(--lx-bg); color: var(--lx-ink); font-weight: 600; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.lx-seg.lx-inline { display: inline-flex; }
+.lx-seg.lx-inline button { flex: none; padding: 4px 10px; }
+
+/* palette */
+.lx-palette { position: fixed; inset: 0; z-index: 70; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 16px 16px; background: color-mix(in srgb, var(--lx-bg) 60%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.lx-palette[hidden] { display: none; }
+.lx-pal-box { width: min(640px, 100%); background: var(--lx-bg); border-radius: 18px; box-shadow: 0 0 0 1px var(--lx-line-strong), 0 24px 70px rgb(0 0 0 / .22); overflow: hidden; display: flex; flex-direction: column; max-height: 70vh; }
+.lx-pal-box input { font: 17px var(--lx-sans); color: var(--lx-ink); background: none; border: 0; border-bottom: 1px solid var(--lx-line); padding: 16px 18px; outline: none; }
+.lx-pal-list { overflow-y: auto; padding: 6px; }
+.lx-pal-item { display: grid; grid-template-columns: 74px minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer; font-size: 14.5px; }
+.lx-pal-item small { font: 600 10px/1 var(--lx-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--lx-faint); }
+.lx-pal-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lx-pal-item em { font-style: normal; color: var(--lx-muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.lx-pal-item[aria-selected="true"] { background: var(--lx-panel); }
+.lx-pal-empty { padding: 18px; color: var(--lx-muted); font-size: 14px; }
+.lx-pal-foot { display: flex; gap: 14px; padding: 9px 16px; border-top: 1px solid var(--lx-line); font-size: 12px; color: var(--lx-faint); }
+
+/* overview */
+.lx-showcase { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; margin-top: 34px; background: var(--lx-panel); border-radius: 28px; padding: 26px; max-width: var(--lx-wide); }
+.lx-showcase.lx-solo { grid-template-columns: minmax(0, 1fr); }
+.lx-shots { display: flex; gap: 12px; align-items: center; min-width: 0; }
+.lx-shots img { display: block; cursor: zoom-in; background: var(--lx-bg); }
+.lx-shots img.lx-phone { width: 128px; border-radius: 20px; box-shadow: 0 0 0 1px var(--lx-line-strong), 0 10px 26px rgb(0 0 0 / .12); }
+.lx-shots img.lx-wide { flex: 1 1 0; min-width: 0; width: 100%; max-width: 260px; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--lx-line-strong); }
+.lx-shots img.lx-phone { flex: 0 1 128px; min-width: 0; height: auto; }
+.lx-arrow { font: 500 26px var(--lx-display); color: var(--lx-faint); justify-self: center; transform: rotate(90deg); }
+.lx-collage { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.lx-collage a { display: block; border-radius: 16px; overflow: hidden; }
+.lx-collage .lx-stage { height: 112px; padding: 10px; border-radius: 16px; pointer-events: none; }
+.lx-showcase-cap { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 12px; font-size: 13px; color: var(--lx-muted); }
+.lx-showcase .lx-shots { justify-content: center; }
+/* Side by side when there is room. Phone captures go side by side sooner, beside a 2x2 collage, so both halves stay the same height. */
+@container (min-width: 821px) { .lx-showcase:not(.lx-solo) { grid-template-columns: auto auto minmax(0, 1fr); } .lx-showcase .lx-arrow { justify-self: auto; transform: none; } .lx-showcase .lx-shots { justify-content: flex-start; } }
+@container (min-width: 640px) {
+  .lx-showcase.lx-side { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+  .lx-side .lx-arrow { justify-self: auto; transform: none; }
+  .lx-side .lx-shots { justify-content: flex-end; }
+  .lx-side .lx-collage { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lx-side .lx-collage a:nth-child(n+5) { display: none; }
+}
+.lx-ai code.lx-line { display: block; font: 13px/1.5 var(--lx-mono); color: #e5e5ea; background: rgb(255 255 255 / .07); border-radius: 12px; padding: 11px 14px; margin-top: 16px; word-break: break-word; }
+.lx-ai-buttons { display: flex; flex-direction: column; gap: 8px; }
+.lx-findings { max-width: var(--lx-wide); margin-top: 16px; background: var(--lx-panel); border-radius: 20px; overflow: hidden; }
+.lx-tally { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 0; }
+.lx-finding + .lx-finding { border-top: 1px solid var(--lx-line); }
+.lx-finding summary { display: grid; grid-template-columns: 136px minmax(0, 1fr) 14px; gap: 14px; align-items: baseline; padding: 15px 20px; cursor: pointer; list-style: none; }
+.lx-finding summary::-webkit-details-marker { display: none; }
+.lx-finding summary { position: relative; }
+.lx-finding summary::after { content: ""; width: 7px; height: 7px; border: solid var(--lx-faint); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform .2s; justify-self: end; align-self: center; }
+.lx-finding[open] summary::after { transform: rotate(45deg) translate(-2px, -2px); }
+.lx-finding summary:hover b { text-decoration: underline; text-decoration-color: var(--lx-line-strong); text-underline-offset: 3px; }
+.lx-finding summary b { font-weight: 600; font-size: 15.5px; line-height: 1.35; }
+.lx-finding-body { padding: 0 20px 18px calc(20px + 136px + 14px); }
+.lx-finding-body p { margin: 0; color: var(--lx-muted); font-size: 15px; line-height: 1.5; max-width: 62ch; }
+.lx-finding-meta { margin-top: 10px; font-size: 13px; color: var(--lx-muted); display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+.lx-finding-meta code { font-size: 12px; }
+.lx-sev { --sev: var(--lx-faint); display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1.2 var(--lx-sans); color: var(--sev); white-space: nowrap; }
+.lx-sev::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--sev); flex: none; }
+.lx-sev[data-s="bug"] { --sev: var(--lx-bug); } .lx-sev[data-s="accessibility"] { --sev: var(--lx-inferred); } .lx-sev[data-s="inconsistency"] { --sev: var(--lx-observed); }
+.lx-findings.lx-here { margin-top: 26px; }
+
+/* component page */
+.lx-submeta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font-size: 14px; color: var(--lx-muted); margin-top: 4px; }
+.lx-submeta code { font: 12.5px var(--lx-mono); background: var(--lx-panel); padding: 2px 7px; border-radius: 6px; min-width: 0; overflow-wrap: anywhere; }
+.lx-viewer { min-width: 0; display: flex; flex-direction: column; gap: 12px; margin-top: 30px; max-width: var(--lx-wide); }
+.lx-spot { position: relative; }
+.lx-viewer .lx-stage { min-height: 300px; border-radius: 28px; padding: 48px 32px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lx-stage-fg) 8%, transparent), 0 30px 70px -40px rgb(0 0 0 / .35); }
+.lx-stage.lx-strip, .lx-viewer .lx-stage.lx-strip, .lx-tile .lx-stage.lx-strip { min-height: 0; padding: 28px 16px; }
+.lx-flip { position: absolute; top: 50%; z-index: 6; width: 36px; height: 36px; margin-top: -18px; border: 0; border-radius: 50%; display: grid; place-items: center; padding: 0 0 2px; font: 500 22px/1 var(--lx-display); color: var(--lx-ink); cursor: pointer; background: color-mix(in srgb, var(--lx-bg) 75%, transparent); backdrop-filter: blur(14px) saturate(180%); -webkit-backdrop-filter: blur(14px) saturate(180%); box-shadow: 0 0 0 1px var(--lx-line), 0 6px 18px rgb(0 0 0 / .14); opacity: 0; transition: opacity .2s; }
+.lx-flip-prev { left: 14px; } .lx-flip-next { right: 14px; }
+.lx-spot:hover .lx-flip, .lx-flip:focus-visible { opacity: 1; }
+@media (hover: none) { .lx-flip { display: none; } }
+.lx-viewhead { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; min-height: 32px; }
+.lx-viewtitle { flex: 1 1 200px; min-width: 0; display: flex; align-items: baseline; gap: 10px; font-size: 15px; overflow: hidden; white-space: nowrap; }
+.lx-viewtitle b { font-weight: 600; }
+.lx-viewtitle span { color: var(--lx-muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; }
+.lx-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; }
+.lx-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; padding: 2px; }
+.lx-controls > .lx-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.lx-controls > .lx-seg::-webkit-scrollbar { display: none; }
+.lx-pills::-webkit-scrollbar { display: none; }
+.lx-pill-btn { flex: none; border: 0; background: var(--lx-panel); color: var(--lx-ink); border-radius: 999px; padding: 6px 13px; font-size: 13.5px; line-height: 1.3; cursor: pointer; white-space: nowrap; transition: background .15s; }
+.lx-pill-btn:hover { background: var(--lx-panel-2); }
+.lx-pill-btn[aria-pressed="true"] { background: var(--lx-ink); color: var(--lx-bg); font-weight: 600; }
+.lx-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+.lx-allgrid { border-top: 1px solid var(--lx-line); padding-top: 6px; }
+.lx-allgrid h3 { font-size: 15px !important; margin: 18px 0 0 !important; }
+.lx-allgrid .lx-toggle { margin: 12px 0 0; }
+.lx-fade { animation: lx-fade .24s ease-out; }
+@keyframes lx-fade { from { opacity: 0; transform: translateY(6px); } }
+.lx-btn.lx-small { padding: 4px 12px; font-size: 13px; }
+.lx-btn[aria-pressed="true"] { background: var(--lx-ink); color: var(--lx-bg); box-shadow: none; }
+.lx-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.lx-pair .lx-src { display: flex; justify-content: center; align-items: center; min-height: 300px; border-radius: 28px; position: relative; overflow: hidden; }
+.lx-pair .lx-src img, .lx-tile .lx-src img { max-width: none; }
+.lx-pair .lx-src .lx-tag, .lx-viewer .lx-stage > .lx-tag { position: absolute; top: 14px; left: 16px; }
+.lx-viewer .lx-stage > .lx-tag { color: color-mix(in srgb, var(--lx-stage-fg) 45%, transparent); z-index: 3; }
+.lx-viewer .lx-stage > .lx-tag.lx-right { left: auto; right: 16px; }
+/* In the viewer, say plainly which side is the captured image and which is the live rebuild. */
+.lx-viewer .lx-stage > .lx-tag, .lx-viewer .lx-pair .lx-src .lx-tag { font: 600 11.5px/1 var(--lx-sans); letter-spacing: .02em; text-transform: none; padding: 7px 11px; border-radius: 999px; color: #fff; background: rgb(0 0 0 / .6); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); z-index: 3; }
+.lx-viewer .lx-stage > .lx-tag.lx-live { background: var(--lx-accent); box-shadow: none; }
+.lx-overlay { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; z-index: 2; clip-path: inset(0 calc(100% - var(--cut, 50%)) 0 0); }
+.lx-overlay img { display: block; height: auto; max-width: none; }
+.lx-handle { position: absolute; top: 0; bottom: 0; left: var(--cut, 50%); width: 2px; margin-left: -1px; background: var(--lx-accent); z-index: 3; pointer-events: none; }
+.lx-handle::after { content: "‹ ›"; letter-spacing: -1px; font-weight: 600; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 30px; height: 30px; border-radius: 50%; background: var(--lx-accent); color: #fff; display: grid; place-items: center; font-size: 14px; }
+.lx-slider { cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.lx-ibox { position: absolute; pointer-events: none; z-index: 4; outline: 1.5px solid #ff2d87; background: color-mix(in srgb, #ff2d87 9%, transparent); display: none; }
+.lx-ilabel { position: absolute; pointer-events: none; z-index: 5; display: none; background: #1d1d1f; color: #f5f5f7; font: 11.5px/1.55 var(--lx-mono); padding: 7px 10px; border-radius: 10px; white-space: pre; box-shadow: 0 8px 24px rgb(0 0 0 / .2); max-width: calc(100% - 16px); overflow: hidden; }
+/* tabs: one row of labels, one panel; only the open one takes space */
+.lx-tabs { margin-top: 34px; max-width: var(--lx-wide); }
+.lx-tabbar { display: flex; gap: 26px; border-bottom: 1px solid var(--lx-line); overflow-x: auto; scrollbar-width: none; }
+.lx-tabbar::-webkit-scrollbar { display: none; }
+.lx-tabbar button { flex: none; border: 0; background: none; padding: 10px 0 12px; font-size: 15.5px; font-weight: 500; color: var(--lx-muted); cursor: pointer; position: relative; white-space: nowrap; }
+.lx-tabbar button:hover { color: var(--lx-ink); }
+.lx-tabbar button[aria-selected="true"] { color: var(--lx-ink); font-weight: 700; }
+.lx-tabbar button[aria-selected="true"]::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; border-radius: 3px; background: var(--lx-accent); }
+.lx-count { font-size: 12px; font-weight: 500; color: var(--lx-faint); margin-left: 6px; }
+.lx-tabpanel { padding-top: 20px; }
+.lx-tabpanel > div > .lx-intro:first-child { margin-top: 0; }
+.lx-tabpanel h3:first-of-type { margin-top: 24px; }
+.lx-article h1.lx-home-title { font-size: clamp(44px, 6.4vw, 76px); }
+.lx-tabpanel > .lx-codebox:first-child { margin-top: 0; }
+.lx-specgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+.lx-box { background: var(--lx-panel); border-radius: 20px; padding: 18px 20px; font-size: 14.5px; line-height: 1.45; }
+.lx-box-title { font-size: 12.5px; font-weight: 600; color: var(--lx-faint); margin: 0 0 12px; }
+.lx-box .lx-anatomy { gap: 9px; }
+.lx-box .lx-anatomy li { grid-template-columns: 22px 1fr; gap: 9px; }
+.lx-box .lx-anatomy li::before { width: 20px; height: 20px; font-size: 11px; }
+.lx-specs { display: grid; grid-template-columns: fit-content(46%) minmax(0, 1fr); gap: 8px 14px; margin: 0; font-size: 14px; line-height: 1.4; }
+.lx-specs dt { color: var(--lx-muted); margin: 0; }
+.lx-specs dd { margin: 0; font-variant-numeric: tabular-nums; }
+.lx-specs dd .lx-dot { margin-left: 6px; vertical-align: 2px; }
+.lx-box .lx-legend { margin-top: 14px; }
+.lx-when { font-size: 17px; line-height: 1.5; margin: 0 0 18px !important; max-width: var(--lx-measure); }
+.lx-rules { list-style: none; padding: 4px 0; margin: 0; background: var(--lx-panel); border-radius: 20px; max-width: var(--lx-wide) !important; }
+.lx-rules li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 10px; padding: 12px 20px; font-size: 15px; line-height: 1.45; margin: 0; }
+.lx-rules li + li { border-top: 1px solid var(--lx-line); }
+.lx-rules li::before { content: ""; width: 14px; height: 8px; margin-top: 5px; border: solid var(--lx-accent); border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.lx-rules .lx-chip { margin-left: 8px; }
+.lx-related { margin-top: 26px; font-size: 15px; color: var(--lx-muted); }
+.lx-related a { margin-left: 10px; }
+.lx-callout { max-width: var(--lx-wide); margin-top: 20px; background: var(--lx-panel); border-radius: 16px; }
+.lx-callout > summary { display: flex; align-items: center; gap: 10px; padding: 12px 18px; cursor: pointer; list-style: none; font-size: 14.5px; }
+.lx-callout > summary::-webkit-details-marker { display: none; }
+.lx-callout > summary::after { content: ""; width: 7px; height: 7px; margin-left: auto; border: solid var(--lx-faint); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); transition: transform .2s; }
+.lx-callout[open] > summary::after { transform: rotate(-135deg); }
+.lx-callout .lx-tally { margin: 0; }
+.lx-callout .lx-findings { margin: 0; border-radius: 0 0 16px 16px; border-top: 1px solid var(--lx-line); background: none; }
+.lx-tile { cursor: pointer; }
+.lx-tile:hover .lx-stage { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lx-stage-fg) 25%, transparent); }
+.lx-tile.lx-selected .lx-stage { box-shadow: inset 0 0 0 2px var(--lx-accent); }
+.lx-tile:focus-visible { outline: none; }
+.lx-tile:focus-visible .lx-stage { box-shadow: inset 0 0 0 2px var(--lx-accent); }
+.lx-flash { animation: lx-flash 1.6s ease-out; }
+@keyframes lx-flash { 0%, 40% { box-shadow: 0 0 0 3px var(--lx-accent); } 100% { box-shadow: 0 0 0 3px transparent; } }
+.lx-formats { max-width: var(--lx-wide); }
+.lx-formats pre { max-height: 260px; }
+.lx-codebox.lx-folded .lx-codebar { border-bottom: 0; }
+.lx-agent-note { color: var(--lx-muted); font-size: 15px; }
+.lx-agent pre { max-height: none; }
+.lx-article h1.lx-file-title { font: 700 clamp(26px, 3.4vw, 36px)/1.15 var(--lx-mono); letter-spacing: -0.03em; word-break: break-word; }
+
+@media (max-width: 1280px) { .lx-main { grid-template-columns: minmax(0, 1fr); } .lx-toc { display: none; } }
+@media (max-width: 900px) {
+  .lx-shell { grid-template-columns: minmax(0, 1fr); }
+  .lx-topbar { display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 20; padding: 12px 16px; background: color-mix(in srgb, var(--lx-bg) 85%, transparent); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--lx-line); }
+  .lx-topbar b { font: 700 17px var(--lx-display); letter-spacing: -0.02em; }
+  .lx-rail { display: none; position: fixed; inset: 57px 0 0 0; z-index: 19; height: auto; border-right: 0; }
+  .lx-shell.lx-menu .lx-rail { display: flex; }
+  .lx-main { padding: 32px 16px 96px; }
+  .lx-hero .lx-stage, .lx-viewer .lx-stage, .lx-pair .lx-src { min-height: 220px; padding: 28px 16px; border-radius: 22px; }
+  .lx-pair { grid-template-columns: minmax(0, 1fr); }
+  .lx-finding summary { grid-template-columns: minmax(0, 1fr) 14px; gap: 6px 10px; padding: 14px 16px; }
+  .lx-finding summary .lx-sev { grid-column: 1 / -1; }
+  .lx-finding-body { padding: 0 16px 16px; }
+  .lx-topbar .lx-top-actions { display: flex; gap: 8px; }
+  .lx-tile .lx-stage, .lx-compare .lx-tile.lx-span .lx-stage { padding: 24px 12px; }
+  .lx-article h2 { font-size: 27px; margin-top: 56px; }
+  .lx-type-row { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lx-pills { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .lx-controls { justify-content: flex-start; }
+  .lx-viewer .lx-stage { min-height: 220px; padding: 28px 16px; border-radius: 22px; }
+  .lx-ruler-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 10px 0; }
+  .lx-ruler-row .lx-ruler-use { grid-column: 1 / -1; }
+  .lx-ruler-row .lx-bar { max-width: 50%; }
+  .lx-ai { grid-template-columns: 1fr; padding: 24px 20px; }
+  .lx-carousel { grid-auto-columns: 84%; }
+  .lx-stats { gap: 14px 28px; }
+  .lx-stat b { font-size: 34px; }
+  .lx-pager { grid-template-columns: 1fr; }
+  .lx-pager .lx-next { grid-column: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .lx-card, .lx-switch, .lx-switch::after { transition: none; } }
+</style>
+</head>
+<body class="lx-body">
+<div class="lx-topbar"><b id="lx-top-name"></b><span class="lx-top-actions"><button class="lx-btn" id="lx-find-top" type="button">Search</button><button class="lx-btn" id="lx-menu" aria-expanded="false" aria-controls="lx-rail">Index</button></span></div>
+<div class="lx-shell" id="lx-shell">
+  <aside class="lx-rail" id="lx-rail">
+    <a class="lx-brand" href="#/"><b id="lx-name"></b><span id="lx-sub"></span></a>
+    <button class="lx-find" id="lx-find" type="button" aria-label="Search components, variants and tokens"><span>Search</span><kbd id="lx-find-key">⌘K</kbd></button>
+    <nav class="lx-nav" id="lx-nav" aria-label="Library index"></nav>
+    <div class="lx-foot">
+      <div class="lx-seg" id="lx-view" role="group" aria-label="Show the library for">
+        <button type="button" data-view="people">For people</button><button type="button" data-view="agents">For AI</button>
+      </div>
+      <label class="lx-evi"><span>Show evidence</span><button class="lx-switch" id="lx-evi" type="button" role="switch" aria-checked="false" aria-label="Show how each value was obtained"></button></label>
+      <div class="lx-rail-foot lx-seg" role="group" aria-label="Appearance">
+        <button type="button" data-mode="light">Light</button><button type="button" data-mode="dark">Dark</button><button type="button" data-mode="auto">Auto</button>
+      </div>
+    </div>
+  </aside>
+  <div class="lx-main">
+    <article class="lx-article" id="lx-article"></article>
+    <aside class="lx-toc" id="lx-toc" aria-label="On this page"></aside>
+  </div>
+</div>
+<div class="lx-toast" id="lx-toast" role="status"></div>
+<div class="lx-palette" id="lx-palette" hidden>
+  <div class="lx-pal-box" role="dialog" aria-label="Search the library">
+    <input id="lx-pal-input" type="text" placeholder="Search components, variants and tokens" autocomplete="off" spellcheck="false" aria-controls="lx-pal-list">
+    <div class="lx-pal-list" id="lx-pal-list" role="listbox"></div>
+    <div class="lx-pal-foot"><span>↑ ↓ to move</span><span>Enter to open</span><span>Esc to close</span></div>
+  </div>
+</div>
+
+<script id="lx-data" type="application/json">__LIBRARY_JSON__</script>
+<script>
+(() => {
+  const L = JSON.parse(document.getElementById("lx-data").textContent);
+  const root = document.documentElement;
+  const $ = (id) => document.getElementById(id);
+  const article = $("lx-article");
+  const components = L.components || [];
+  const assets = L._assets || {};
+  const src = (ref) => (ref && ref.startsWith("asset:") ? assets[ref.slice(6)] : ref);
+  const el = (tag, className, text) => {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+  const chip = (evidence) => {
+    const word = evidence || "unlabeled";
+    const node = el("span", "lx-chip", word.charAt(0).toUpperCase() + word.slice(1));
+    node.dataset.e = evidence || "";
+    return node;
+  };
+  const EVIDENCE_WORD = (evidence) => (evidence || "unlabeled").charAt(0).toUpperCase() + (evidence || "unlabeled").slice(1);
+  // Evidence as a colored dot alone, for dense rows; the word is in its tooltip and in the legend.
+  const dot = (evidence) => { const node = el("span", "lx-dot"); node.dataset.e = evidence || ""; node.title = EVIDENCE_WORD(evidence); node.setAttribute("aria-label", EVIDENCE_WORD(evidence)); return node; };
+  function legend(kinds) {
+    const line = el("div", "lx-legend");
+    [...new Set(kinds.filter(Boolean))].forEach((kind) => line.append(chip(kind)));
+    return line;
+  }
+  const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+  const variantCount = (component) => (component.variants || []).reduce((sum, axis) => sum + axis.items.length, 0);
+  const totalVariants = components.reduce((sum, component) => sum + variantCount(component), 0);
+  const hasDark = Object.values(L.tokens || {}).some((group) => Object.values(group).some((token) => token && "dark" in token));
+  const hasRefs = (component) => (component.variants || []).some((axis) => axis.items.some((item) => item.ref));
+
+  // ---------- appearance ----------
+  const media = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+  let mode = "auto";
+  try { mode = localStorage.getItem("lx-mode:" + L.name) || "auto"; } catch (error) {}
+  function applyMode() {
+    const dark = mode === "dark" || (mode === "auto" && media && media.matches);
+    root.dataset.chrome = dark ? "dark" : "light";
+    // Specimens follow the appearance when the library has both; otherwise they keep the captured one.
+    const theme = hasDark ? (dark ? "dark" : "light") : (L.default_theme || "light");
+    root.dataset.theme = theme;
+    root.classList.toggle("dark", theme === "dark");
+    const themeChanged = specimenTheme !== theme;
+    specimenTheme = theme;
+    if (themeChanged && rendered && components.some((component) => (component.variants || []).some((axis) => axis.items.some((item) => item.ref_dark)))) {
+      const scroll = scrollY; render(); scrollTo(0, scroll);
+    }
+    document.querySelectorAll(".lx-host").forEach((host) => { setSpecimenTheme(host); setSpecimenTheme(host.shadowRoot.firstElementChild); });
+    document.querySelectorAll(".lx-rail-foot button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
+    requestAnimationFrame(fitAll);
+  }
+  document.querySelectorAll(".lx-rail-foot button").forEach((button) => button.addEventListener("click", () => {
+    mode = button.dataset.mode;
+    try { localStorage.setItem("lx-mode:" + L.name, mode); } catch (error) {}
+    applyMode();
+  }));
+  if (media && media.addEventListener) media.addEventListener("change", () => mode === "auto" && applyMode());
+
+  let evidenceMode = "hide";
+  try { evidenceMode = localStorage.getItem("lx-evidence") || "hide"; } catch (error) {}
+  function applyEvidence() {
+    root.dataset.evidence = evidenceMode;
+    $("lx-evi").setAttribute("aria-checked", String(evidenceMode === "show"));
+  }
+  $("lx-evi").addEventListener("click", () => {
+    evidenceMode = evidenceMode === "show" ? "hide" : "show";
+    try { localStorage.setItem("lx-evidence", evidenceMode); } catch (error) {}
+    applyEvidence();
+  });
+  applyEvidence();
+
+  // ---------- foundations from tokens ----------
+  // How each typography group is previewed: the CSS property its value sets on a sample line.
+  const TYPE_PROPERTY = { font: "fontFamily", text: "font", type: "font", typography: "font", tracking: "letterSpacing", "letter-spacing": "letterSpacing", leading: "lineHeight", "line-height": "lineHeight", "font-weight": "fontWeight", weight: "fontWeight" };
+  const TYPE_GROUPS = Object.keys(TYPE_PROPERTY);
+  const FOUNDATIONS = [
+    { key: "color", title: "Color", groups: ["color"], intro: "Every color in the interface, named by role. Specimens use these as CSS variables, so a value changes in one place." },
+    { key: "typography", title: "Typography", groups: TYPE_GROUPS, intro: "Families and text styles, set in the sizes and weights the product uses." },
+    { key: "layout", title: "Layout and shape", groups: ["space", "spacing", "size", "radius", "border", "layout", "breakpoint", "container"], intro: "Spacing, sizes and corner radii, drawn to scale." },
+    { key: "effects", title: "Effects and motion", groups: ["shadow", "inset-shadow", "drop-shadow", "elevation", "blur", "opacity", "motion", "duration", "easing", "ease", "animate", "transition"], intro: "Shadows, materials and timing." },
+  ];
+  const tokenGroups = Object.keys(L.tokens || {});
+  const claimed = new Set(FOUNDATIONS.flatMap((page) => page.groups));
+  const otherGroups = tokenGroups.filter((group) => !claimed.has(group));
+  if (otherGroups.length) FOUNDATIONS.push({ key: "other", title: "Other tokens", groups: otherGroups, intro: "Tokens that don't belong to the groups above." });
+  const foundationPages = FOUNDATIONS.filter((page) => page.groups.some((group) => tokenGroups.includes(group)));
+
+  // ---------- routes ----------
+  const categories = [];
+  for (const component of components) if (!categories.includes(component.category)) categories.push(component.category);
+  const ordered = categories.flatMap((category) => components.filter((component) => component.category === category));
+  const pages = [{ route: "/", title: "Overview", section: "" }]
+    .concat(foundationPages.length ? [{ route: "/foundations", title: "Foundations", section: "" }] : [])
+    .concat(ordered.map((component) => ({ route: "/components/" + component.id, title: component.name, section: component.category })));
+
+  function buildNav() {
+    const nav = $("lx-nav");
+    const groups = new Map();
+    for (const page of pages) {
+      const key = page.section || "";
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(page);
+    }
+    for (const [section, list] of groups) {
+      const group = el("div", "lx-nav-group");
+      if (section) group.append(el("div", "lx-nav-title", section));
+      for (const page of list) {
+        const link = el("a", null, page.title);
+        link.href = "#" + page.route;
+        link.dataset.route = page.route;
+        link.dataset.search = (page.title + " " + section).toLowerCase();
+        group.append(link);
+      }
+      nav.append(group);
+    }
+  }
+
+  // ---------- specimens ----------
+  // Each specimen renders in its own shadow root, so the page's styles and the product's styles
+  // (resets, globals, Tailwind layers) can't reach each other. Light DOM only when the build says so.
+  const isolate = typeof L._specimen_css === "string";
+  // Inherited text styles would otherwise flow from the page into every specimen. The reset sits in the
+  // first, lowest-priority layer, so any product CSS (layered or not) still wins over it.
+  if (isolate) L._specimen_css = "@layer lx-reset { :host { all: initial; display: block; color: var(--lx-stage-fg); "
+    + "font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 16px; -webkit-font-smoothing: antialiased; "
+    + "pointer-events: inherit; cursor: inherit; visibility: inherit; } }\n" + L._specimen_css;
+  let specimenSheet = null;
+  if (isolate && !("attachShadow" in Element.prototype)) {
+    document.head.append(Object.assign(document.createElement("style"), { textContent: L._specimen_css }));
+  } else if (isolate) {
+    try { specimenSheet = new CSSStyleSheet(); specimenSheet.replaceSync(L._specimen_css); } catch (error) { specimenSheet = null; }
+  }
+  let specimenTheme = "light", rendered = false;
+  function setSpecimenTheme(node) {
+    node.classList.toggle("dark", specimenTheme === "dark");
+    node.dataset.theme = specimenTheme;
+  }
+  const HOST_RESET = "display:block;margin:0;padding:0;border:0;width:auto;height:auto;min-width:0;min-height:0;max-width:none;max-height:none;overflow:visible;background:none;box-shadow:none;position:static;";
+  function mountSpecimen(fit, inner) {
+    if (!isolate || !("attachShadow" in Element.prototype)) { fit.append(inner); return; }
+    const host = el("div", "lx-host");
+    host.style.cssText = HOST_RESET;
+    const shadow = host.attachShadow({ mode: "open" });
+    if (specimenSheet) shadow.adoptedStyleSheets = [specimenSheet];
+    else shadow.append(Object.assign(document.createElement("style"), { textContent: L._specimen_css }));
+    shadow.addEventListener("submit", (event) => event.preventDefault(), true);
+    setSpecimenTheme(host);
+    setSpecimenTheme(inner);
+    shadow.append(inner);
+    fit.append(host);
+  }
+  function specimen(item, options = {}) {
+    const stage = el("div", "lx-stage");
+    if (item.bg) stage.style.background = item.bg;
+    const fit = el("div", "lx-fit");
+    const inner = el("div", "cv-stage cv-root");
+    inner.style.position = "relative";
+    inner.style.transformOrigin = "0 0";
+    if (item.width) inner.style.width = item.width + "px";
+    if (item.height) { inner.style.height = item.height + "px"; inner.style.overflow = "hidden"; }
+    inner.innerHTML = item.html;
+    mountSpecimen(fit, inner);
+    stage.append(fit);
+    stage._fit = { fit, inner, maxHeight: options.maxHeight || 0, badge: options.badge !== false, scale: 1 };
+    if (options.overlay && item.ref) addSourceOverlay(stage, item);
+    return stage;
+  }
+  // Specimens render at 1:1; only ones wider than their stage are scaled down, and say so.
+  function fitStage(stage) {
+    const info = stage._fit;
+    if (!info) return;
+    info.inner.style.transform = "";
+    info.fit.style.width = info.fit.style.height = "";
+    const style = getComputedStyle(stage);
+    const available = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    const availableHeight = info.maxHeight ? info.maxHeight : Infinity;
+    const width = info.inner.offsetWidth, height = info.inner.offsetHeight;
+    if (!width || !height) return;
+    const tileBox = stage.closest(".lx-tile");
+    if (tileBox && !tileBox.classList.contains("lx-span") && width > available + 1) {
+      tileBox.classList.add("lx-span");
+      requestAnimationFrame(() => fitStage(stage));
+      return;
+    }
+    // A wide, short strip (a navigation bar, a footer bar) scaled into a tall stage is a thin line in empty space.
+    if (width / height >= 6 && width > available + 1 && !stage.classList.contains("lx-strip")) {
+      stage.classList.add("lx-strip");
+      fitStage(stage);
+      return;
+    }
+    const scale = Math.min(1, available / width, availableHeight / height);
+    info.scale = scale;
+    info.inner.style.transform = scale < 1 ? `scale(${scale})` : "";
+    if (info.overlay && info.refWidth) info.overlay.style.width = info.refWidth * scale + "px";
+    info.fit.style.width = width * scale + "px";
+    info.fit.style.height = height * scale + "px";
+    let badge = stage.querySelector(".lx-scale");
+    if (scale < 0.995 && info.badge) {
+      if (!badge) { badge = el("span", "lx-scale"); stage.append(badge); }
+      badge.textContent = Math.round(scale * 100) + "%";
+    } else if (badge) badge.remove();
+  }
+  // The source crop for the appearance on screen: a dark capture when the library has one.
+  const sourceOf = (item) => (specimenTheme === "dark" && item.ref_dark
+    ? { ref: item.ref_dark, size: item.ref_dark_size } : { ref: item.ref, size: item.ref_size });
+  // Draw a source image at the same scale fitStage gives the rebuild, so the two compare 1:1.
+  function linkSourceScale(stage, image, item) {
+    const source = sourceOf(item);
+    stage._fit.overlay = image;
+    stage._fit.refWidth = source.size ? source.size[0] : 0;
+    if (!stage._fit.refWidth) image.addEventListener("load", () => {
+      stage._fit.refWidth = image.naturalWidth / (item.ref_scale || (L.source && L.source.scale) || 1);
+      fitStage(stage);
+    }, { once: true });
+  }
+  // Slider compare: the source crop sits over the rebuild, both centered in the stage at the same scale,
+  // and is clipped at the handle. Lines up when the crop is centered on the component.
+  function addSourceOverlay(stage, item) {
+    const layer = el("div", "lx-overlay");
+    const image = new Image();
+    image.src = src(sourceOf(item).ref);
+    image.alt = "Source capture: " + item.label;
+    layer.append(image);
+    const handle = el("div", "lx-handle");
+    stage.classList.add("lx-slider");
+    stage.append(layer, handle, el("span", "lx-tag", "Source · image"), el("span", "lx-tag lx-right lx-live", "Rebuild · HTML"));
+    linkSourceScale(stage, image, item);
+    const move = (event) => {
+      const rect = stage.getBoundingClientRect();
+      const cut = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+      stage.style.setProperty("--cut", cut + "%");
+    };
+    stage.addEventListener("pointerdown", (event) => { stage.setPointerCapture(event.pointerId); move(event); });
+    stage.addEventListener("pointermove", (event) => { if (event.buttons || event.pointerType === "mouse") move(event); });
+  }
+  function fitAll() { document.querySelectorAll(".lx-stage").forEach(fitStage); }
+  const resizeObserver = "ResizeObserver" in window ? new ResizeObserver((entries) => entries.forEach((entry) => fitStage(entry.target))) : null;
+  function observe(container) {
+    container.querySelectorAll(".lx-stage").forEach((stage) => { fitStage(stage); if (resizeObserver) resizeObserver.observe(stage); });
+    container.querySelectorAll("img").forEach((image) => image.addEventListener("load", fitAll, { once: true }));
+  }
+
+  // Specimens are for looking at: links and forms inside them must not navigate.
+  const inSpecimen = (node) => node.getRootNode() instanceof ShadowRoot || !!node.closest(".cv-stage");
+  article.addEventListener("click", (event) => {
+    const target = event.composedPath().find((node) => node instanceof Element && node.matches("a[href], button[type=submit]"));
+    if (target && inSpecimen(target)) event.preventDefault();
+  }, true);
+  article.addEventListener("submit", (event) => event.preventDefault(), true);
+
+  function tile(item, axis, onSelect) {
+    const figure = el("figure", "lx-tile");
+    if (onSelect) {
+      figure.tabIndex = 0;
+      figure.setAttribute("role", "button");
+      figure.setAttribute("aria-label", `Show ${axis.axis}: ${item.label} in the preview`);
+      figure.addEventListener("click", onSelect);
+      figure.addEventListener("keydown", (event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onSelect(); } });
+    }
+    if (item.ref) {
+      const source = el("div", "lx-src");
+      source.append(el("span", "lx-tag", "Source"));
+      const image = new Image();
+      image.src = src(sourceOf(item).ref);
+      image.alt = "Source capture: " + item.label;
+      image.addEventListener("click", (event) => { event.stopPropagation(); lightbox(image.src, image.alt); });
+      source.append(image);
+      figure.append(source);
+      figure._sourceImage = image;
+    }
+    const stage = specimen(item);
+    if (figure._sourceImage) linkSourceScale(stage, figure._sourceImage, item);
+    if (item.ref) stage.prepend(el("span", "lx-tag lx-rebuild-tag", "Rebuild"));
+    figure.append(stage);
+    const caption = el("figcaption");
+    caption.append(el("b", null, item.label));
+    if (item.state && !item.label.toLowerCase().includes(item.state.toLowerCase())) caption.append(" · " + item.state);
+    if (item.note) { caption.append(el("br")); caption.append(item.note); }
+    figure.append(caption);
+    figure._wide = (item.width || 0) > 300 || (item.ref_size && item.ref_size[0] > 300);
+    if (figure._wide) figure.classList.add("lx-span");
+    return figure;
+  }
+
+  // ---------- helpers ----------
+  function lightbox(source, label) {
+    const overlay = el("div", "lx-lightbox");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-label", label || "Image");
+    const image = new Image();
+    image.src = source; image.alt = label || "";
+    overlay.append(image);
+    const close = () => { overlay.remove(); document.removeEventListener("keydown", onKey); };
+    const onKey = (event) => { if (event.key === "Escape") close(); };
+    overlay.addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    document.body.append(overlay);
+  }
+  function toast(message) {
+    const node = $("lx-toast");
+    node.textContent = message;
+    node.classList.add("lx-show");
+    clearTimeout(node._timer);
+    node._timer = setTimeout(() => node.classList.remove("lx-show"), 1500);
+  }
+  async function copy(text, message) {
+    try { await navigator.clipboard.writeText(text); toast(message); }
+    catch (error) {
+      const area = el("textarea"); area.value = text; document.body.append(area); area.select();
+      try { document.execCommand("copy"); toast(message); } catch (inner) { toast("Copy failed"); }
+      area.remove();
+    }
+  }
+  function h2(text) { const node = el("h2", null, text); node.id = "s-" + text.toLowerCase().replace(/[^a-z0-9]+/g, "-"); return node; }
+  function table(headers, rows) {
+    const wrap = el("div", "lx-table-wrap");
+    const node = el("table", "lx-table");
+    const head = el("tr");
+    headers.forEach((header) => head.append(el("th", null, header)));
+    node.append(head);
+    for (const row of rows) {
+      const tr = el("tr");
+      row.forEach((cell) => { const td = el("td"); if (cell instanceof Node) td.append(cell); else td.textContent = cell == null ? "" : String(cell); tr.append(td); });
+      node.append(tr);
+    }
+    wrap.append(node);
+    return wrap;
+  }
+  function screens(list) {
+    const box = el("div", "lx-screens");
+    for (const screen of list) {
+      const figure = el("figure");
+      const image = new Image();
+      image.src = src(screen.src);
+      image.alt = screen.caption || "";
+      image.loading = "lazy";
+      const tall = screen.size ? screen.size[1] / screen.size[0] > 1.55 : true;
+      image.className = tall ? "lx-phone" : "lx-wide";
+      image.addEventListener("click", () => lightbox(image.src, image.alt));
+      figure.append(image);
+      if (screen.caption) figure.append(el("figcaption", null, screen.caption));
+      box.append(figure);
+    }
+    return box;
+  }
+  function tokenValueText(token) {
+    if ("light" in token || "dark" in token) {
+      if (!hasDark) return token.light || token.dark || token.value;
+      return `${token.light || token.value || "—"} / ${token.dark || "—"}`;
+    }
+    return token.value;
+  }
+
+  // ---------- pages ----------
+  const aiLine = () => `When building UI, follow design-library/${L._slug || "<slug>"}/LIBRARY.md: use its tokens and start from the component HTML in components/.`;
+  const SEVERITY_LABEL = { bug: "Bug", accessibility: "Accessibility", inconsistency: "Inconsistency", note: "Note" };
+
+  function renderHome() {
+    article.append(el("div", "lx-eyebrow", "UI library"));
+    article.append(el("h1", "lx-home-title", L.name));
+    if (L.summary) article.append(el("p", "lx-lead", L.summary));
+    const tokenCount = Object.values(L.tokens || {}).reduce((sum, group) => sum + Object.keys(group).length, 0);
+    const stats = el("div", "lx-stats");
+    const stat = (count, label) => { const cell = el("div", "lx-stat"); cell.append(el("b", null, String(count)), el("span", null, label)); stats.append(cell); };
+    stat(components.length, components.length === 1 ? "component" : "components");
+    stat(totalVariants, totalVariants === 1 ? "variant" : "variants");
+    if (tokenCount) stat(tokenCount, tokenCount === 1 ? "token" : "tokens");
+    if ((L.findings || []).length) stat(L.findings.length, L.findings.length === 1 ? "finding" : "findings");
+    article.append(stats);
+    const source = L.source || {};
+    const provenance = [source.kind ? "From " + source.kind : "", source.captured ? "captured " + source.captured : "",
+      hasDark ? "light and dark" : (L.default_theme === "dark" ? "dark appearance" : "light appearance")].filter(Boolean).join(" · ");
+    article.append(el("p", "lx-provenance", provenance));
+    article.append(showcase());
+
+    if ((L.principles || []).length) {
+      const list = el("ol", "lx-carousel");
+      L.principles.forEach((text) => list.append(el("li", null, text)));
+      article.append(headingWithSteppers("Principles", list), list);
+    }
+
+    if ((L.findings || []).length) {
+      article.append(h2("What we found"));
+      article.append(findingsTally(L.findings));
+      article.append(foldList(findingsList(L.findings), 4, "finding"));
+    }
+
+    article.append(h2("Use it with AI"));
+    const ai = el("div", "lx-ai");
+    const aiText = el("div");
+    aiText.append(el("b", "lx-ai-title", "One line, and your assistant builds in this style."));
+    aiText.append(el("p", null, "Add it to CLAUDE.md, AGENTS.md or a prompt. The assistant reads LIBRARY.md first, then opens only the component specs it needs."));
+    aiText.append(el("code", "lx-line", aiLine()));
+    const buttons = el("div", "lx-ai-buttons");
+    const lineButton = el("button", "lx-btn lx-primary", "Copy line");
+    lineButton.onclick = () => copy(aiLine(), "Line copied");
+    const mdButton = el("button", "lx-btn", "Copy LIBRARY.md");
+    mdButton.onclick = () => copy(L._library_md || "", "LIBRARY.md copied");
+    const readButton = el("button", "lx-btn", "See what AI reads");
+    readButton.onclick = () => { view = "agents"; applyView(); render(); };
+    buttons.append(lineButton, mdButton, readButton);
+    ai.append(aiText, buttons);
+    article.append(ai);
+
+    if (foundationPages.length) {
+      article.append(h2("Foundations"));
+      article.append(glance());
+    }
+    article.append(h2("Components"));
+    const index = el("div", "lx-cards lx-index");
+    for (const component of ordered) {
+      const card = el("a", "lx-card");
+      card.href = "#/components/" + component.id;
+      card.title = component.purpose;
+      card.append(specimen(component.variants[0].items[0], { maxHeight: 80, badge: false }));
+      const body = el("div", "lx-card-body");
+      body.append(el("small", null, component.category), el("b", null, component.name), el("span", null, plural(variantCount(component), "variant")));
+      card.append(body);
+      index.append(card);
+    }
+    article.append(index);
+    if ((L.screens || []).length > 3) {
+      const strip = screens(L.screens);
+      article.append(headingWithSteppers("Captured screens", strip), strip);
+    }
+    if ((L.gaps || []).length) {
+      article.append(h2("Not captured"));
+      const list = el("ul", "lx-gaps");
+      L.gaps.forEach((gap) => list.append(el("li", null, gap)));
+      article.append(foldList(list, 3, "item"));
+    }
+  }
+
+  // A section heading with ‹ › buttons that page a horizontal strip, like slides.
+  function headingWithSteppers(text, strip) {
+    const row = el("div", "lx-h2row");
+    const steppers = el("div", "lx-steppers");
+    const back = el("button", "lx-step", "‹"), forward = el("button", "lx-step", "›");
+    back.type = forward.type = "button";
+    back.setAttribute("aria-label", "Scroll back");
+    forward.setAttribute("aria-label", "Scroll forward");
+    const page = (direction) => strip.scrollBy({ left: direction * strip.clientWidth * 0.9, behavior: "smooth" });
+    back.onclick = () => page(-1);
+    forward.onclick = () => page(1);
+    const sync = () => {
+      back.disabled = strip.scrollLeft < 4;
+      forward.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+      steppers.hidden = strip.scrollWidth <= strip.clientWidth + 4;
+      strip.classList.toggle("lx-peek", !forward.disabled && !steppers.hidden);
+    };
+    strip.addEventListener("scroll", sync, { passive: true });
+    if (resizeObserver) new ResizeObserver(sync).observe(strip);
+    requestAnimationFrame(sync);
+    steppers.append(back, forward);
+    row.append(h2(text), steppers);
+    return row;
+  }
+
+  // Show the first few children of a list; the rest open with one button.
+  function foldList(list, keep, noun) {
+    const items = [...list.children];
+    if (items.length <= keep + 1) return list;
+    const hidden = items.slice(keep);
+    hidden.forEach((item) => { item.hidden = true; });
+    const wrap = el("div", "lx-fold");
+    const more = el("button", "lx-more", `Show ${hidden.length} more ${hidden.length === 1 ? noun : noun + "s"}`);
+    more.type = "button";
+    more.onclick = () => { hidden.forEach((item) => { item.hidden = false; }); more.remove(); };
+    wrap.append(list, more);
+    return wrap;
+  }
+
+  // Source on the left, what the library rebuilt from it on the right: the whole idea in one picture.
+  function showcase() {
+    const box = el("div", "lx-showcase");
+    const shots = (L.screens || []).slice(0, 3);
+    if (shots.length) {
+      const strip = el("div", "lx-shots");
+      for (const screen of shots) {
+        const image = new Image();
+        image.src = src(screen.src);
+        image.alt = screen.caption || "Captured screen";
+        const tall = screen.size ? screen.size[1] / screen.size[0] > 1.55 : true;
+        image.className = tall ? "lx-phone" : "lx-wide";
+        image.addEventListener("click", () => lightbox(image.src, image.alt));
+        strip.append(image);
+      }
+      if (strip.querySelectorAll(".lx-wide").length === 0) box.classList.add("lx-side");
+      box.append(strip, el("div", "lx-arrow", "→"));
+    } else box.classList.add("lx-solo");
+    const collage = el("div", "lx-collage");
+    const picks = [];
+    for (const category of categories) { const first = components.find((item) => item.category === category); if (first) picks.push(first); }
+    for (const component of components) if (picks.length < 8 && !picks.includes(component)) picks.push(component);
+    for (const component of picks.slice(0, 8)) {
+      const link = el("a");
+      link.href = "#/components/" + component.id;
+      link.title = component.name;
+      link.append(specimen(component.variants[0].items[0], { maxHeight: 92, badge: false }));
+      collage.append(link);
+    }
+    box.append(collage);
+    const caption = el("div", "lx-showcase-cap");
+    const from = shots.length ? plural((L.screens || []).length, "captured screen") : ((L.source || {}).kind === "repo" ? "the code" : "the source");
+    caption.append(el("span", null, `From ${from} to ${plural(components.length, "component")} and ${plural(totalVariants, "variant")}, rebuilt as live HTML. Click one to open it.`));
+    box.append(caption);
+    return box;
+  }
+
+  const SEVERITY_ORDER = ["bug", "accessibility", "inconsistency", "note"];
+  const SEVERITY_PLURAL = { bug: "bugs", accessibility: "accessibility", inconsistency: "inconsistencies", note: "notes" };
+  function sortedFindings(list) {
+    return [...list].sort((a, b) => SEVERITY_ORDER.indexOf(a.severity || "note") - SEVERITY_ORDER.indexOf(b.severity || "note"));
+  }
+  function severityLabel(severity) {
+    const node = el("span", "lx-sev", SEVERITY_LABEL[severity] || severity);
+    node.dataset.s = severity;
+    return node;
+  }
+  // "2 accessibility · 3 inconsistencies · 5 notes", each with its color.
+  function findingsTally(list) {
+    const line = el("div", "lx-tally");
+    for (const severity of SEVERITY_ORDER) {
+      const count = list.filter((finding) => (finding.severity || "note") === severity).length;
+      if (!count) continue;
+      const label = severityLabel(severity);
+      label.textContent = severity === "accessibility" ? `${count} accessibility ${count === 1 ? "issue" : "issues"}` : `${count} ${count === 1 ? SEVERITY_LABEL[severity].toLowerCase() : SEVERITY_PLURAL[severity]}`;
+      line.append(label);
+    }
+    return line;
+  }
+  // One grouped panel; each finding is a row that opens to its evidence.
+  function findingsList(list, options = {}) {
+    const box = el("div", "lx-findings" + (options.here ? " lx-here" : ""));
+    for (const finding of sortedFindings(list)) {
+      const row = el("details", "lx-finding");
+      const summary = el("summary");
+      summary.append(severityLabel(finding.severity || "note"), el("b", null, finding.title));
+      const body = el("div", "lx-finding-body");
+      body.append(el("p", null, finding.detail));
+      const meta = el("div", "lx-finding-meta");
+      meta.append(chip(finding.evidence));
+      for (const id of finding.components || []) {
+        if (id === options.here) continue;
+        const target = components.find((item) => item.id === id);
+        if (!target) continue;
+        const link = el("a", null, target.name); link.href = "#/components/" + id;
+        meta.append(link);
+      }
+      if (finding.source) meta.append(el("code", null, finding.source));
+      body.append(meta);
+      row.append(summary, body);
+      box.append(row);
+    }
+    return box;
+  }
+
+  // One band, one cell per foundations section, each a small picture of the real tokens plus their count.
+  function glance() {
+    const band = el("div", "lx-glance");
+    const tokens = L.tokens || {};
+    const count = (groups) => groups.reduce((sum, group) => sum + Object.keys(tokens[group] || {}).length, 0);
+    for (const page of foundationPages) {
+      const cell = el("a");
+      cell.href = "#/foundations/" + page.key;
+      const viz = el("div", "lx-glance-viz");
+      if (page.key === "color") {
+        Object.keys(tokens.color || {}).slice(0, 24).forEach((name) => { const swatch = el("i"); swatch.style.background = `var(--color-${name})`; swatch.title = "--color-" + name; viz.append(swatch); });
+      } else if (page.key === "typography") {
+        const family = Object.keys(tokens.font || {})[0];
+        for (let index = 0; index < 3; index++) { const sample = el("span", "lx-aa", "Aa"); if (family) sample.style.fontFamily = `var(--font-${family})`; viz.append(sample); }
+      } else if (page.key === "layout") {
+        const radii = Object.keys(tokens.radius || {}).slice(0, 4);
+        (radii.length ? radii : ["", "", ""]).forEach((name, index) => {
+          const shape = el("i");
+          shape.style.cssText = `width:${30 + index * 6}px;height:${30 + index * 6}px;border-radius:${name ? `var(--radius-${name})` : index * 6 + "px"}`;
+          viz.append(shape);
+        });
+      } else {
+        const shadow = Object.keys(tokens.shadow || {})[0];
+        const sample = el("i");
+        sample.style.cssText = `width:64px;height:40px;border-radius:10px;background:var(--lx-bg);box-shadow:${shadow ? `var(--shadow-${shadow})` : "0 6px 18px rgb(0 0 0 / .14)"}`;
+        viz.append(sample);
+      }
+      const label = el("div");
+      label.append(el("b", null, page.title), el("span", null, plural(count(page.groups), "token")));
+      cell.append(viz, label);
+      band.append(cell);
+    }
+    return band;
+  }
+
+  // One tab per foundations section, so a reader sees one kind of token at a time.
+  function renderFoundations(focusKey, focusToken) {
+    const crumbs = el("div", "lx-crumbs");
+    const home = el("a", null, "Overview"); home.href = "#/";
+    crumbs.append(home, " / Foundations");
+    article.append(crumbs, el("h1", null, "Foundations"), el("p", "lx-lead", "Every token the components are built from: color, type, shape and motion. Copy them in the format your project uses."));
+    article.append(tokenFormats());
+    const tokens = L.tokens || {};
+    const focusGroup = focusToken ? focusToken.split(".")[0] : "";
+    let initial = 0;
+    const tabs = foundationPages.map((page, index) => {
+      const present = page.groups.filter((group) => tokens[group]);
+      if (page.key === focusKey || (focusGroup && present.includes(focusGroup))) initial = index;
+      const panel = el("div");
+      panel.append(el("p", "lx-muted lx-intro", page.intro));
+      for (const group of present) {
+        const entries = Object.entries(tokens[group]);
+        if (present.length > 1) panel.append(el("h3", null, group.charAt(0).toUpperCase() + group.slice(1)));
+        if (group === "color") panel.append(colorGrid(entries));
+        else if (TYPE_GROUPS.includes(group)) entries.forEach(([name, token]) => { const row = typeRow(group, name, token); row.dataset.token = group + "." + name; panel.append(row); });
+        else if (["space", "spacing", "size", "radius", "border", "shadow", "inset-shadow", "drop-shadow", "elevation", "blur", "opacity"].includes(group)) panel.append(shapeGrid(group, entries));
+        else {
+          const wrap = table(["Token", "Value", "Used for"], entries.map(([name, token]) => [code(`--${group}-${name}`), tokenValueText(token), token.use || ""]));
+          wrap.querySelectorAll("tr").forEach((row, index) => { if (index) row.dataset.token = group + "." + entries[index - 1][0]; });
+          panel.append(wrap);
+        }
+      }
+      const count = present.reduce((sum, group) => sum + Object.keys(tokens[group]).length, 0);
+      return { label: page.title, count, node: panel, key: page.key };
+    });
+    article.append(tabView(tabs, {
+      initial,
+      onShow: (tab) => { if (rendered) history.replaceState(null, "", "#/foundations/" + tab.key); },
+    }));
+    return focusToken ? article.querySelector(`[data-token="${CSS.escape(focusToken)}"]`) : null;
+  }
+
+  // The token files in three formats. On the pages the code stays folded under its bar until asked for.
+  function tokenFormats(options = {}) {
+    const formats = L._token_formats || {};
+    const box = el("div", "lx-codebox lx-formats");
+    const bar = el("div", "lx-codebar");
+    const seg = el("div", "lx-seg lx-inline");
+    const files = { css: "tokens.css", tailwind: "tokens.tailwind.css", json: "tokens.json" };
+    const labels = { css: "CSS variables", tailwind: "Tailwind theme", json: "JSON" };
+    const pre = el("pre");
+    const name = el("span", "lx-muted");
+    let current = "css";
+    const show = (key) => {
+      current = key;
+      pre.textContent = formats[key] || "";
+      name.textContent = files[key];
+      seg.querySelectorAll("button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.key === key)));
+    };
+    for (const key of Object.keys(files)) {
+      if (!formats[key]) continue;
+      const button = el("button", null, labels[key]);
+      button.type = "button"; button.dataset.key = key;
+      button.onclick = () => show(key);
+      seg.append(button);
+    }
+    const copyButton = el("button", "lx-btn lx-small", "Copy");
+    copyButton.onclick = () => copy(pre.textContent, files[current] + " copied");
+    bar.append(seg, name, el("span", "lx-grow"));
+    if (!options.open) {
+      const reveal = el("button", "lx-btn lx-small", "Show code");
+      reveal.type = "button";
+      reveal.setAttribute("aria-pressed", "false");
+      pre.hidden = true;
+      box.classList.add("lx-folded");
+      reveal.onclick = () => {
+        pre.hidden = !pre.hidden;
+        box.classList.toggle("lx-folded", pre.hidden);
+        reveal.setAttribute("aria-pressed", String(!pre.hidden));
+        reveal.textContent = pre.hidden ? "Show code" : "Hide code";
+      };
+      bar.append(reveal);
+    }
+    bar.append(copyButton);
+    box.append(bar, pre);
+    show("css");
+    return box;
+  }
+  const code = (text) => el("code", null, text);
+  function colorGrid(entries) {
+    const grid = el("div", "lx-swatches");
+    for (const [name, token] of entries) {
+      const item = el("button", "lx-color");
+      item.type = "button";
+      item.dataset.token = "color." + name;
+      const variable = `var(--color-${name})`;
+      item.title = `${token.use ? token.use + "\n" : ""}Click to copy ${variable}`;
+      item.onclick = () => copy(variable, variable + " copied");
+      const themed = hasDark && ("light" in token || "dark" in token);
+      const values = themed ? [token.light || token.value, token.dark || token.value] : [tokenValueText(token)];
+      const swatch = el("span", "lx-color-chip" + (themed && values[0] !== values[1] ? " lx-split" : ""));
+      values.forEach((value) => { const part = el("i"); part.style.background = value; swatch.append(part); });
+      const text = el("span");
+      const hex = el("span", "lx-hex", themed && values[0] !== values[1] ? values.join(" / ") : values[0]);
+      if (token.evidence) hex.append(dot(token.evidence));
+      text.append(code(`--color-${name}`), hex);
+      if (token.use) text.append(el("span", "lx-use", token.use));
+      item.append(swatch, text);
+      grid.append(item);
+    }
+    return grid;
+  }
+  function isDark(value) {
+    const probe = el("span"); probe.style.color = value; document.body.append(probe);
+    const match = getComputedStyle(probe).color.match(/[\d.]+/g) || [255, 255, 255];
+    probe.remove();
+    const [r, g, b] = match.map(Number);
+    return (0.299 * r + 0.587 * g + 0.114 * b) < 140;
+  }
+  function typeRow(group, name, token) {
+    const row = el("div", "lx-type-row");
+    const sample = el("div", "lx-sample", group === "font" ? "Aa Bb Cc 0123" : (token.sample || "The quick brown fox jumps over the lazy dog"));
+    const variable = `var(--${group}-${name})`;
+    const value = String(token.value || token.light || token.dark || "").trim();
+    let property = TYPE_PROPERTY[group];
+    // Tailwind-style --text-* tokens hold a size only, not a font shorthand.
+    if (property === "font" && /^-?[\d.]+(px|rem|em|pt|%)$|^(clamp|calc|min|max)\(/.test(value)) property = "fontSize";
+    sample.style[property] = variable;
+    if (group === "font") sample.style.fontSize = "34px";
+    if (property === "fontSize" && token.line_height) sample.style.lineHeight = token.line_height;
+    if (token.tracking) sample.style.letterSpacing = token.tracking;
+    const spec = el("div", "lx-spec");
+    spec.append(code(`--${group}-${name}`), el("span", null, tokenValueText(token)));
+    if (token.evidence) { const mark = dot(token.evidence); mark.style.marginLeft = "6px"; spec.append(mark); }
+    if (token.use) spec.append(el("span", "lx-use", token.use));
+    row.append(sample, spec);
+    return row;
+  }
+  const RULER_GROUPS = ["space", "spacing", "size", "border", "radius"];
+  function ruler(group, entries) {
+    const list = el("div", "lx-ruler");
+    for (const [name, token] of entries) {
+      const row = el("div", "lx-ruler-row");
+      row.dataset.token = group + "." + name;
+      const bar = el("i", group === "radius" ? "lx-corner" : "lx-bar");
+      if (group === "radius") bar.style.borderTopLeftRadius = `min(26px, var(--${group}-${name}))`;
+      else bar.style.width = `min(240px, var(--${group}-${name}))`;
+      const use = el("div", "lx-ruler-use");
+      use.append(bar, el("span", null, token.use || ""));
+      const nameCell = el("div");
+      nameCell.append(code(`--${group}-${name}`));
+      if (token.evidence) { const mark = dot(token.evidence); mark.style.marginLeft = "6px"; nameCell.append(mark); }
+      row.append(nameCell, el("span", null, tokenValueText(token)), use);
+      list.append(row);
+    }
+    return list;
+  }
+  function shapeGrid(group, entries) {
+    if (RULER_GROUPS.includes(group)) return ruler(group, entries);
+    const grid = el("div", "lx-shapes");
+    for (const [name, token] of entries) {
+      const card = el("div", "lx-shape");
+      card.dataset.token = group + "." + name;
+      const viz = el("div", "lx-viz");
+      const variable = `var(--${group}-${name})`;
+      const shape = el("div");
+      if (group === "radius") shape.style.cssText = `width:60px;height:60px;border-radius:${variable};background:var(--lx-bg);box-shadow:inset 0 0 0 1.5px var(--lx-line-strong)`;
+      else if (group === "shadow" || group === "elevation") shape.style.cssText = `width:96px;height:64px;border-radius:12px;background:var(--lx-bg);box-shadow:${variable}`;
+      else if (group === "opacity") shape.style.cssText = `width:64px;height:64px;border-radius:12px;background:var(--lx-ink);opacity:${variable}`;
+      else if (group === "blur") shape.style.cssText = `width:64px;height:64px;border-radius:12px;background:var(--lx-accent);filter:blur(${variable})`;
+      else { shape.className = "lx-bar"; shape.style.width = `min(100%, ${variable})`; }
+      viz.append(shape);
+      const value = el("span", null, tokenValueText(token));
+      if (token.evidence) { const mark = dot(token.evidence); mark.style.marginLeft = "6px"; value.append(mark); }
+      card.append(viz, code(`--${group}-${name}`), value);
+      if (token.use) card.append(el("div", null, token.use));
+      grid.append(card);
+    }
+    return grid;
+  }
+
+  function renderComponent(component, selected) {
+    const crumbs = el("div", "lx-crumbs");
+    const home = el("a", null, "Overview"); home.href = "#/";
+    crumbs.append(home, " / " + component.category);
+    article.append(crumbs, el("h1", null, component.name), el("p", "lx-lead", component.purpose));
+    const meta = el("div", "lx-submeta");
+    const axes = component.variants || [];
+    meta.append(el("span", null, `${plural(variantCount(component), "variant")} across ${axes.map((axis) => axis.axis.toLowerCase()).join(", ")}`));
+    if (component.source_path) meta.append(code(component.source_path));
+    article.append(meta);
+    const found = (L.findings || []).filter((item) => (item.components || []).includes(component.id));
+    if (found.length) article.append(findingsCallout(found, component.id));
+
+    const tabs = componentTabs(component);
+    const view = componentViewer(component, tabs.update);
+    activeViewer = view;
+    article.append(view.node, tabs.node);
+
+    if ((component.related || []).length) {
+      const line = el("p", "lx-related", "Related");
+      component.related.forEach((id) => {
+        const target = components.find((item) => item.id === id);
+        if (!target) return;
+        const link = el("a", null, target.name); link.href = "#/components/" + id;
+        line.append(link);
+      });
+      article.append(line);
+    }
+    const [axisIndex, itemIndex] = String(selected || "0.0").split(".").map(Number);
+    const exists = axes[axisIndex] && axes[axisIndex].items[itemIndex];
+    view.select(exists ? axisIndex : 0, exists ? itemIndex : 0, { keepUrl: true });
+  }
+
+  // Findings about one component: a single closed line with the tally; the details open on demand.
+  function findingsCallout(found, id) {
+    const box = el("details", "lx-callout");
+    const summary = el("summary");
+    summary.append(findingsTally(found), el("span", "lx-muted", "in this component"));
+    box.append(summary, findingsList(found, { here: id }));
+    return box;
+  }
+
+  // One row of tab labels and one panel. Panels are built once, so a hidden one keeps updating.
+  function tabView(tabs, options = {}) {
+    const box = el("section", "lx-tabs");
+    const bar = el("div", "lx-tabbar");
+    bar.setAttribute("role", "tablist");
+    const panel = el("div", "lx-tabpanel");
+    panel.setAttribute("role", "tabpanel");
+    const buttons = tabs.map((tab, index) => {
+      const button = el("button", null, tab.label);
+      button.type = "button";
+      button.setAttribute("role", "tab");
+      if (tab.count) button.append(el("span", "lx-count", String(tab.count)));
+      button.onclick = () => show(index);
+      bar.append(button);
+      return button;
+    });
+    function show(index) {
+      buttons.forEach((button, position) => button.setAttribute("aria-selected", String(position === index)));
+      panel.replaceChildren(tabs[index].node);
+      observe(panel);
+      if (options.onShow) options.onShow(tabs[index]);
+    }
+    box.append(bar, panel);
+    if (tabs.length) show(options.initial || 0);
+    return box;
+  }
+
+  function componentTabs(component) {
+    const tabs = [];
+    const specs = specsTab(component);
+    if (specs) tabs.push({ label: "Specs", node: specs });
+    const guide = guidelinesTab(component);
+    if (guide) tabs.push({ label: "Guidelines", count: (component.rules || []).length, node: guide });
+    const codeTab = codeTabFor(component);
+    tabs.push({ label: "Code", node: codeTab.node });
+    if ((component.figures || []).length) tabs.push({ label: "In context", count: component.figures.length, node: screens(component.figures) });
+    return { node: tabView(tabs), update: codeTab.update };
+  }
+
+  function specsTab(component) {
+    const grid = el("div", "lx-specgrid");
+    if ((component.anatomy || []).length) {
+      const box = el("div", "lx-box");
+      box.append(el("div", "lx-box-title", "Anatomy"));
+      const list = el("ol", "lx-anatomy");
+      component.anatomy.forEach((part) => {
+        const li = el("li");
+        const [head, ...rest] = part.split(" — ");
+        const body = el("div");
+        if (rest.length) body.append(el("b", null, head), " — " + rest.join(" — ")); else body.append(part);
+        li.append(body);
+        list.append(li);
+      });
+      box.append(list);
+      grid.append(box);
+    }
+    if ((component.specs || []).length) {
+      const box = el("div", "lx-box");
+      box.append(el("div", "lx-box-title", "Specifications"));
+      const list = el("dl", "lx-specs");
+      for (const spec of component.specs) {
+        const value = el("dd", null, spec.value);
+        if (spec.evidence) value.append(dot(spec.evidence));
+        list.append(el("dt", null, spec.property), value);
+      }
+      box.append(list);
+      if (component.specs.some((spec) => spec.evidence)) box.append(legend(component.specs.map((spec) => spec.evidence)));
+      grid.append(box);
+    }
+    return grid.children.length ? grid : null;
+  }
+
+  function guidelinesTab(component) {
+    if (!component.when_to_use && !(component.rules || []).length) return null;
+    const box = el("div");
+    if (component.when_to_use) box.append(el("p", "lx-when", component.when_to_use));
+    if ((component.rules || []).length) {
+      const list = el("ul", "lx-rules");
+      for (const rule of component.rules) {
+        const item = el("li");
+        const text = el("div", null, rule.text);
+        text.append(chip(rule.evidence));
+        if (rule.source && /\.(png|jpe?g|webp)$/i.test(rule.source)) {
+          const link = el("a", null, " source");
+          link.href = rule.source;
+          link.onclick = (event) => { event.preventDefault(); lightbox(rule.source, rule.text); };
+          text.append(link);
+        }
+        item.append(text);
+        list.append(item);
+      }
+      box.append(list);
+    }
+    return box;
+  }
+
+  // The HTML of whichever variant is on the stage, plus the real component's usage when the library has one.
+  function codeTabFor(component) {
+    const node = el("div");
+    const box = el("div", "lx-codebox");
+    const bar = el("div", "lx-codebar");
+    const name = el("span", "lx-grow lx-muted", "HTML");
+    const copyHtml = el("button", "lx-btn lx-small", "Copy HTML");
+    const copyAi = el("button", "lx-btn lx-small lx-primary", "Copy spec for AI");
+    copyAi.title = "The whole component spec as markdown, with every variant's HTML";
+    bar.append(name, copyHtml, copyAi);
+    const pre = el("pre");
+    box.append(bar, pre);
+    node.append(box);
+    copyHtml.onclick = () => copy(pre.textContent, "HTML copied");
+    copyAi.onclick = () => copy(componentMarkdown(component) || pre.textContent, "Spec copied");
+    if (component.code) {
+      const usage = el("div", "lx-codebox");
+      const usageBar = el("div", "lx-codebar");
+      usageBar.append(el("span", "lx-grow lx-muted", component.source_path ? "Usage · " + component.source_path : "Usage"));
+      const copyUsage = el("button", "lx-btn lx-small", "Copy");
+      copyUsage.onclick = () => copy(component.code.trim(), "Usage copied");
+      usageBar.append(copyUsage);
+      usage.append(usageBar, el("pre", null, component.code.trim()));
+      node.append(usage);
+    }
+    const update = (current) => {
+      name.textContent = `HTML · ${current.axis.axis}: ${current.item.label}`;
+      pre.textContent = current.item.html.trim();
+    };
+    return { node, update };
+  }
+
+  let inspectOn = !(window.matchMedia && matchMedia("(hover: none)").matches);
+  let activeViewer = null;
+  // One large stage that steps through every variant like slides: pills, arrows, ← → keys and swipes.
+  // "All variants" opens the full grid below for side-by-side comparison.
+  function componentViewer(component, onChange) {
+    const axes = component.variants || [];
+    const flat = axes.flatMap((axis, axisIndex) => axis.items.map((item, itemIndex) => [axisIndex, itemIndex]));
+    const node = el("div", "lx-viewer");
+    const spot = el("div", "lx-spot");
+    const body = el("div");
+    const previous = el("button", "lx-flip lx-flip-prev", "‹");
+    const next = el("button", "lx-flip lx-flip-next", "›");
+    previous.type = next.type = "button";
+    previous.setAttribute("aria-label", "Previous variant");
+    next.setAttribute("aria-label", "Next variant");
+    spot.append(body);
+    if (flat.length > 1) spot.append(previous, next);
+
+    const controls = el("div", "lx-controls");
+    const axisSeg = el("div", "lx-seg lx-inline");
+    axisSeg.setAttribute("role", "group");
+    axisSeg.setAttribute("aria-label", "Variant axis");
+    const axisButtons = axes.map((axis, axisIndex) => {
+      const button = el("button", null, axis.axis);
+      button.type = "button";
+      button.onclick = () => select(axisIndex, 0);
+      axisSeg.append(button);
+      return button;
+    });
+    const pills = el("div", "lx-pills");
+    pills.setAttribute("role", "group");
+    pills.setAttribute("aria-label", "Variants");
+    const tools = el("div", "lx-tools");
+    const modes = el("div", "lx-seg lx-inline");
+    modes.setAttribute("role", "group");
+    modes.setAttribute("aria-label", "Compare with the source");
+    const inspect = el("button", "lx-btn lx-small", "Inspect");
+    inspect.type = "button";
+    inspect.title = "Point at any part of the specimen to see its size, spacing, colors and tokens";
+    const gridButton = el("button", "lx-btn lx-small", "All variants");
+    gridButton.type = "button";
+    gridButton.setAttribute("aria-pressed", "false");
+    tools.append(modes, inspect);
+    if (flat.length > 1) tools.append(gridButton);
+    const head = el("div", "lx-viewhead");
+    const title = el("div", "lx-viewtitle");
+    head.append(title, tools);
+    if (axes.length > 1) controls.append(axisSeg);
+    controls.append(pills);
+    const grid = el("div", "lx-allgrid");
+    grid.hidden = true;
+    node.append(head, spot);
+    if (flat.length > 1) node.append(controls);
+    node.append(grid);
+
+    let mode = "rebuild", current = null, pillsAxis = -1, gridBuilt = false;
+    const setInspect = (on) => { inspectOn = on; inspect.setAttribute("aria-pressed", String(on)); };
+    inspect.onclick = () => setInspect(!inspectOn);
+    setInspect(inspectOn);
+
+    function markTiles() {
+      grid.querySelectorAll(".lx-tile").forEach((figure) => figure.classList.toggle("lx-selected", !!current && figure.dataset.key === current.key));
+    }
+    function buildGrid() {
+      if (gridBuilt) return;
+      gridBuilt = true;
+      if (hasRefs(component)) {
+        const toggle = el("label", "lx-toggle");
+        const sw = el("button", "lx-switch");
+        sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", "false");
+        sw.setAttribute("aria-label", "Show source captures next to each variant");
+        sw.onclick = () => {
+          const on = sw.getAttribute("aria-checked") !== "true";
+          sw.setAttribute("aria-checked", String(on));
+          grid.classList.toggle("lx-compare", on);
+          requestAnimationFrame(fitAll);
+        };
+        toggle.append(sw, "Show sources");
+        grid.append(toggle);
+      }
+      axes.forEach((axis, axisIndex) => {
+        if (axes.length > 1) grid.append(el("h3", null, axis.axis));
+        const gallery = el("div", "lx-gallery");
+        axis.items.forEach((item, itemIndex) => {
+          const figure = tile(item, axis, () => { select(axisIndex, itemIndex); spot.scrollIntoView({ behavior: "smooth", block: "center" }); });
+          figure.dataset.key = axisIndex + "." + itemIndex;
+          gallery.append(figure);
+        });
+        grid.append(gallery);
+      });
+      observe(grid);
+    }
+    gridButton.onclick = () => {
+      const open = grid.hidden;
+      grid.hidden = !open;
+      gridButton.setAttribute("aria-pressed", String(open));
+      if (open) { buildGrid(); markTiles(); requestAnimationFrame(fitAll); }
+    };
+
+    function draw() {
+      const { item } = current;
+      body.replaceChildren();
+      let shown;
+      if (mode === "pair" && item.ref) {
+        shown = el("div", "lx-pair");
+        const source = el("div", "lx-src");
+        source.append(el("span", "lx-tag", "Source · image"));
+        const image = new Image();
+        image.src = src(sourceOf(item).ref);
+        image.alt = "Source capture: " + item.label;
+        image.addEventListener("click", () => lightbox(image.src, image.alt));
+        source.append(image);
+        const stage = specimen(item);
+        linkSourceScale(stage, image, item);
+        stage.append(el("span", "lx-tag lx-live", "Rebuild · HTML"));
+        attachInspect(stage);
+        shown.append(source, stage);
+      } else if (mode === "slider" && item.ref) {
+        shown = specimen(item, { overlay: true });
+      } else {
+        shown = specimen(item);
+        attachInspect(shown);
+      }
+      shown.classList.add("lx-fade");
+      body.append(shown);
+      inspect.hidden = mode === "slider" && !!item.ref;
+      observe(body);
+    }
+    function drawPills(axisIndex) {
+      pillsAxis = axisIndex;
+      pills.replaceChildren();
+      axes[axisIndex].items.forEach((item, itemIndex) => {
+        const button = el("button", "lx-pill-btn", item.label);
+        button.type = "button";
+        button.dataset.index = itemIndex;
+        button.onclick = () => select(axisIndex, itemIndex);
+        pills.append(button);
+      });
+    }
+    function select(axisIndex, itemIndex, options = {}) {
+      const axis = axes[axisIndex];
+      const item = axis.items[itemIndex];
+      current = { axis, item, key: axisIndex + "." + itemIndex };
+      if (pillsAxis !== axisIndex) drawPills(axisIndex);
+      axisButtons.forEach((button, index) => button.setAttribute("aria-pressed", String(index === axisIndex)));
+      pills.querySelectorAll("button").forEach((button) => {
+        const on = Number(button.dataset.index) === itemIndex;
+        button.setAttribute("aria-pressed", String(on));
+        if (on && pills.scrollWidth > pills.clientWidth) pills.scrollLeft = button.offsetLeft - pills.clientWidth / 2 + button.offsetWidth / 2;
+      });
+      modes.replaceChildren();
+      if (item.ref) {
+        for (const [key, label] of [["rebuild", "Rebuild"], ["slider", "Slider"], ["pair", "Side by side"]]) {
+          const button = el("button", null, label);
+          button.type = "button";
+          button.setAttribute("aria-pressed", String(key === mode));
+          button.onclick = () => { mode = key; select(axisIndex, itemIndex, { keepUrl: true }); };
+          modes.append(button);
+        }
+      }
+      modes.hidden = !item.ref;
+      const state = item.state && !item.label.toLowerCase().includes(item.state.toLowerCase()) ? item.state : "";
+      const extra = [state, item.note].filter(Boolean).join(" · ");
+      title.replaceChildren(el("b", null, item.label));
+      if (extra) title.append(el("span", null, extra));
+      title.title = [item.label, extra].filter(Boolean).join(" · ");
+      draw();
+      markTiles();
+      if (onChange) onChange(current);
+      if (!options.keepUrl && rendered) history.replaceState(null, "", `#/components/${component.id}?v=${current.key}`);
+    }
+    function step(delta) {
+      const index = flat.findIndex(([a, i]) => current && a + "." + i === current.key);
+      const [axisIndex, itemIndex] = flat[(index + delta + flat.length) % flat.length];
+      select(axisIndex, itemIndex);
+    }
+    previous.onclick = () => step(-1);
+    next.onclick = () => step(1);
+    // Swipe on touch screens, except in slider mode, where dragging moves the handle.
+    let swipeStart = null;
+    spot.addEventListener("pointerdown", (event) => { if (event.pointerType === "touch" && mode !== "slider") swipeStart = [event.clientX, event.clientY]; });
+    spot.addEventListener("pointerup", (event) => {
+      if (!swipeStart) return;
+      const dx = event.clientX - swipeStart[0], dy = event.clientY - swipeStart[1];
+      swipeStart = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+    });
+    return { node, select, step };
+  }
+
+  // ---------- inspect ----------
+  // Hovering a specimen outlines the element under the pointer and lists its measurements,
+  // naming the token behind each value when one matches.
+  const tokenCache = new Map();
+  function tokenLookup(inner) {
+    const key = specimenTheme;
+    if (tokenCache.has(key)) return tokenCache.get(key);
+    const lookup = { color: new Map(), length: new Map(), shadow: new Map() };
+    const probe = document.createElement("div");
+    probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:0";
+    inner.append(probe);
+    const remember = (map, value, name) => { if (value && !map.has(value)) map.set(value, name); };
+    for (const [group, tokens] of Object.entries(L.tokens || {})) {
+      for (const name of Object.keys(tokens)) {
+        const variable = `--${group}-${name}`;
+        if (!getComputedStyle(probe).getPropertyValue(variable).trim()) continue;
+        if (group === "color") { probe.style.color = `var(${variable})`; remember(lookup.color, getComputedStyle(probe).color, variable); }
+        else if (/^(radius|space|spacing|size|border)$/.test(group)) { probe.style.width = `var(${variable})`; const width = getComputedStyle(probe).width; if (width !== "0px") remember(lookup.length, width, variable); }
+        else if (/shadow|elevation/.test(group)) { probe.style.boxShadow = `var(${variable})`; remember(lookup.shadow, getComputedStyle(probe).boxShadow, variable); }
+        probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;width:0;height:0";
+      }
+    }
+    probe.remove();
+    tokenCache.set(key, lookup);
+    return lookup;
+  }
+  function colorText(value) {
+    const match = value.match(/^rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)$/);
+    if (!match) return value;
+    const hex = "#" + match.slice(1, 4).map((part) => Math.round(+part).toString(16).padStart(2, "0")).join("").toUpperCase();
+    return match[4] != null && +match[4] < 1 ? `${hex} ${Math.round(match[4] * 100)}%` : hex;
+  }
+  const px = (value) => String(Math.round(parseFloat(value) * 10) / 10);
+  const transparent = (value) => value === "transparent" || /rgba\([^)]*,\s*0\)$/.test(value);
+  function describe(target, scale, lookup) {
+    const style = getComputedStyle(target);
+    const rect = target.getBoundingClientRect();
+    const name = (map, value) => (map.get(value) ? "  " + map.get(value) : "");
+    const lines = [`${target.tagName.toLowerCase()}  ${px(rect.width / scale)} × ${px(rect.height / scale)}`];
+    if (!transparent(style.backgroundColor)) lines.push(`Fill     ${colorText(style.backgroundColor)}${name(lookup.color, style.backgroundColor)}`);
+    const hasText = [...target.childNodes].some((child) => child.nodeType === 3 && child.textContent.trim());
+    if (hasText) {
+      lines.push(`Text     ${px(style.fontSize)}/${style.lineHeight === "normal" ? "normal" : px(style.lineHeight)} ${style.fontWeight}${style.letterSpacing !== "normal" && parseFloat(style.letterSpacing) ? "  tracking " + style.letterSpacing : ""}`);
+      lines.push(`Color    ${colorText(style.color)}${name(lookup.color, style.color)}`);
+    } else if (target instanceof SVGElement) lines.push(`Color    ${colorText(style.color)}${name(lookup.color, style.color)}`);
+    const radius = style.borderTopLeftRadius;
+    if (parseFloat(radius)) lines.push(`Radius   ${px(radius)}${name(lookup.length, radius)}`);
+    const padding = [style.paddingTop, style.paddingRight, style.paddingBottom, style.paddingLeft].map(px);
+    if (padding.some((value) => +value)) lines.push(`Padding  ${padding[0] === padding[2] && padding[1] === padding[3] ? (padding[0] === padding[1] ? padding[0] : padding[0] + " " + padding[1]) : padding.join(" ")}`);
+    if (parseFloat(style.borderTopWidth) && style.borderTopStyle !== "none") lines.push(`Border   ${px(style.borderTopWidth)} ${colorText(style.borderTopColor)}${name(lookup.color, style.borderTopColor)}`);
+    if (/flex|grid/.test(style.display) && style.gap && style.gap !== "normal" && parseFloat(style.gap)) lines.push(`Gap      ${px(style.gap)}${name(lookup.length, style.gap)}`);
+    if (style.boxShadow && style.boxShadow !== "none") lines.push(`Shadow   ${lookup.shadow.get(style.boxShadow) || "yes"}`);
+    if (parseFloat(style.opacity) < 1) lines.push(`Opacity  ${style.opacity}`);
+    return lines.join("\n");
+  }
+  function attachInspect(stage) {
+    const box = el("div", "lx-ibox");
+    const label = el("div", "lx-ilabel");
+    stage.append(box, label);
+    const hide = () => { box.style.display = label.style.display = "none"; };
+    stage.addEventListener("pointerleave", hide);
+    stage.addEventListener("pointermove", (event) => {
+      if (!inspectOn) return hide();
+      const info = stage._fit;
+      let target = event.composedPath().find((node) => node instanceof Element && node !== info.inner && info.inner.contains(node));
+      if (!target) return hide();
+      if (target instanceof SVGElement && target.ownerSVGElement) target = target.ownerSVGElement;
+      const stageRect = stage.getBoundingClientRect();
+      const rect = target.getBoundingClientRect();
+      Object.assign(box.style, { display: "block", left: rect.left - stageRect.left + "px", top: rect.top - stageRect.top + "px", width: rect.width + "px", height: rect.height + "px" });
+      label.textContent = describe(target, info.scale || 1, tokenLookup(info.inner));
+      label.style.display = "block";
+      const labelWidth = label.offsetWidth, labelHeight = label.offsetHeight;
+      let left = Math.min(Math.max(8, rect.left - stageRect.left), stageRect.width - labelWidth - 8);
+      let topPosition = rect.bottom - stageRect.top + 8;
+      if (topPosition + labelHeight > stageRect.height - 8) topPosition = rect.top - stageRect.top - labelHeight - 8;
+      if (topPosition < 8) topPosition = 8;
+      label.style.left = Math.max(8, left) + "px";
+      label.style.top = topPosition + "px";
+    });
+  }
+
+  function componentMarkdown(component) {
+    if (!component._md) return "";
+    const sections = (component.variants || []).flatMap((axis) => axis.items.map((item) =>
+      `### ${axis.axis}: ${item.label}${item.note ? " — " + item.note : ""}\n\n\`\`\`html\n${item.html.trim()}\n\`\`\`\n`));
+    return component._md.replace("<!--__VARIANT_HTML__-->", sections.join("\n").trimEnd());
+  }
+
+  function renderPager(route) {
+    const index = pages.findIndex((page) => page.route === route);
+    const pager = el("nav", "lx-pager");
+    pager.setAttribute("aria-label", "Previous and next");
+    const previous = pages[index - 1], next = pages[index + 1];
+    if (previous) { const link = el("a"); link.href = "#" + previous.route; link.append(el("small", null, "Previous"), el("span", null, previous.title)); pager.append(link); }
+    if (next) { const link = el("a", "lx-next"); link.href = "#" + next.route; link.append(el("small", null, "Next"), el("span", null, next.title)); pager.append(link); }
+    article.append(pager);
+  }
+
+  let spy = null;
+  function renderToc() {
+    const toc = $("lx-toc");
+    toc.replaceChildren();
+    if (spy) spy.disconnect();
+    const headings = [...article.querySelectorAll("h2")].filter((heading) => !heading.closest(".cv-stage"));
+    if (headings.length < 2) return;
+    toc.append(el("div", "lx-toc-title", "On this page"));
+    const buttons = new Map();
+    for (const heading of headings) {
+      const button = el("button", null, heading.firstChild.textContent);
+      button.onclick = () => heading.scrollIntoView({ behavior: "smooth", block: "start" });
+      toc.append(button);
+      buttons.set(heading, button);
+    }
+    if ("IntersectionObserver" in window) {
+      spy = new IntersectionObserver((entries) => {
+        for (const entry of entries) if (entry.isIntersecting) {
+          buttons.forEach((button) => button.classList.remove("lx-on"));
+          buttons.get(entry.target).classList.add("lx-on");
+        }
+      }, { rootMargin: "0px 0px -70% 0px" });
+      headings.forEach((heading) => spy.observe(heading));
+    }
+  }
+
+  // ---------- what an AI reads ----------
+  let view = "people";
+  function renderAgent(path) {
+    let file = "LIBRARY.md", text = L._library_md || "", note = "This is the file an assistant reads first. It points to one spec per component, so the assistant opens only what it needs.";
+    if (path.startsWith("/components/")) {
+      const component = components.find((item) => item.id === path.slice(12));
+      if (component) { file = `components/${component.id}.md`; text = componentMarkdown(component); note = "The spec an assistant opens when it builds this component: anatomy, rules, specs and the HTML of every variant."; }
+    } else if (path.startsWith("/foundations")) {
+      article.append(el("div", "lx-eyebrow", "What AI reads"), el("h1", "lx-file-title", "tokens.css · tokens.tailwind.css · tokens.json"), el("p", "lx-lead lx-agent-note", "The same tokens in three formats, so an assistant on any stack can use them without translating."));
+      article.append(tokenFormats({ open: true }));
+      return;
+    }
+    article.append(el("div", "lx-eyebrow", "What AI reads"), el("h1", "lx-file-title", file), el("p", "lx-lead lx-agent-note", note));
+    const box = el("div", "lx-codebox lx-agent");
+    const bar = el("div", "lx-codebar");
+    const copyButton = el("button", "lx-btn lx-primary", "Copy");
+    copyButton.onclick = () => copy(text, file + " copied");
+    bar.append(el("span", "lx-grow lx-muted", `${file} · ${text.split("\n").length} lines`), copyButton);
+    box.append(bar, el("pre", null, text));
+    article.append(box);
+  }
+  function applyView() {
+    document.querySelectorAll("#lx-view button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
+  }
+  document.querySelectorAll("#lx-view button").forEach((button) => button.addEventListener("click", () => {
+    view = button.dataset.view;
+    applyView();
+    render();
+  }));
+
+  // ---------- search palette ----------
+  const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  $("lx-find-key").textContent = isMac ? "⌘K" : "Ctrl K";
+  let entries = null, results = [], active = 0;
+  function searchEntries() {
+    const list = [{ kind: "Page", title: "Overview", detail: L.name, route: "/" }];
+    if (foundationPages.length) {
+      list.push({ kind: "Page", title: "Foundations", detail: "Color, type, shape and motion", route: "/foundations" });
+      foundationPages.forEach((page) => list.push({ kind: "Page", title: page.title, detail: "Foundations", route: "/foundations/" + page.key }));
+    }
+    for (const component of ordered) {
+      list.push({ kind: "Component", title: component.name, detail: component.category, route: "/components/" + component.id, extra: component.purpose });
+      component.variants.forEach((axis, axisIndex) => axis.items.forEach((item, itemIndex) =>
+        list.push({ kind: "Variant", title: `${component.name} › ${axis.axis}: ${item.label}`, detail: item.state || "", route: `/components/${component.id}?v=${axisIndex}.${itemIndex}`, extra: item.state || "" })));
+    }
+    for (const [group, tokens] of Object.entries(L.tokens || {})) for (const [name, token] of Object.entries(tokens)) {
+      const page = foundationPages.find((item) => item.groups.includes(group));
+      list.push({ kind: "Token", title: `--${group}-${name}`, detail: String(tokenValueText(token) || ""), route: `/foundations${page ? "/" + page.key : ""}?t=${group}.${name}`, extra: token.use || "" });
+    }
+    list.forEach((entry) => { entry.haystack = `${entry.title} ${entry.detail} ${entry.extra || ""} ${entry.kind}`.toLowerCase(); });
+    return list;
+  }
+  function runSearch(query) {
+    entries = entries || searchEntries();
+    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const order = { Page: 0, Component: 1, Token: 2, Variant: 3 };
+    // Matches in the name rank above matches in descriptions; then pages, components, tokens, variants.
+    const rank = (entry) => {
+      const title = entry.title.toLowerCase().replace(/^--/, "");
+      if (title.startsWith(words[0])) return 0;
+      return words.every((word) => title.includes(word)) ? 1 : 2;
+    };
+    results = words.length
+      ? entries.filter((entry) => words.every((word) => entry.haystack.includes(word)))
+          .sort((a, b) => rank(a) - rank(b) || order[a.kind] - order[b.kind])
+      : entries.filter((entry) => entry.kind !== "Variant" && entry.kind !== "Token");
+    results = results.slice(0, 50);
+    active = 0;
+    drawResults();
+  }
+  function drawResults() {
+    const list = $("lx-pal-list");
+    list.replaceChildren();
+    if (!results.length) { list.append(el("div", "lx-pal-empty", "Nothing matches. Try a component, a state like hover, or a token like color.")); return; }
+    results.forEach((entry, index) => {
+      const row = el("div", "lx-pal-item");
+      row.setAttribute("role", "option");
+      row.setAttribute("aria-selected", String(index === active));
+      row.append(el("small", null, entry.kind), el("span", null, entry.title), el("em", null, entry.detail));
+      row.addEventListener("mousemove", () => { if (active !== index) { active = index; drawResults(); } });
+      row.addEventListener("click", () => openResult(entry));
+      list.append(row);
+    });
+    const current = list.children[active];
+    if (current && current.scrollIntoView) current.scrollIntoView({ block: "nearest" });
+  }
+  function openPalette() {
+    $("lx-palette").hidden = false;
+    const input = $("lx-pal-input");
+    input.value = "";
+    runSearch("");
+    input.focus();
+  }
+  function closePalette() { $("lx-palette").hidden = true; }
+  function openResult(entry) {
+    closePalette();
+    if (view === "agents" && entry.kind !== "Page") { view = "people"; applyView(); }
+    if (location.hash === "#" + entry.route) render(); else location.hash = entry.route;
+  }
+  $("lx-pal-input").addEventListener("input", (event) => runSearch(event.target.value));
+  $("lx-pal-input").addEventListener("keydown", (event) => {
+    if (event.key === "ArrowDown") { event.preventDefault(); active = Math.min(results.length - 1, active + 1); drawResults(); }
+    else if (event.key === "ArrowUp") { event.preventDefault(); active = Math.max(0, active - 1); drawResults(); }
+    else if (event.key === "Enter" && results[active]) { event.preventDefault(); openResult(results[active]); }
+    else if (event.key === "Escape") closePalette();
+  });
+  $("lx-palette").addEventListener("click", (event) => { if (event.target === event.currentTarget) closePalette(); });
+  $("lx-find").addEventListener("click", openPalette);
+  $("lx-find-top").addEventListener("click", openPalette);
+  document.addEventListener("keydown", (event) => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test((event.target && event.target.tagName) || "");
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") { event.preventDefault(); $("lx-palette").hidden ? openPalette() : closePalette(); }
+    else if (event.key === "/" && !typing && $("lx-palette").hidden) { event.preventDefault(); openPalette(); }
+    else if (event.key === "Escape" && !$("lx-palette").hidden) closePalette();
+    // ← → step through variants unless focus is in a control that uses arrows itself.
+    else if ((event.key === "ArrowLeft" || event.key === "ArrowRight") && activeViewer && !typing && $("lx-palette").hidden
+      && !event.metaKey && !event.ctrlKey && !event.altKey && !(event.target.closest && event.target.closest("[role=tablist], select"))) {
+      event.preventDefault();
+      activeViewer.step(event.key === "ArrowRight" ? 1 : -1);
+    }
+  });
+
+  // ---------- routing ----------
+  function render() {
+    rendered = true;
+    const raw = decodeURIComponent(location.hash.slice(1)) || "/";
+    const [path, query = ""] = raw.split("?");
+    const params = new URLSearchParams(query);
+    article.replaceChildren();
+    article.classList.remove("lx-compare");
+    activeViewer = null;
+    let title = L.name, known = "/", focus = null;
+    const component = path.startsWith("/components/") ? components.find((item) => item.id === path.slice(12)) : null;
+    if (component) known = "/components/" + component.id;
+    else if (path.startsWith("/foundations") && foundationPages.length) known = "/foundations";
+    if (view === "agents") {
+      renderAgent(known);
+      title = "What AI reads · " + L.name;
+    } else if (component) {
+      renderComponent(component, params.get("v"));
+      title = component.name + " · " + L.name;
+    } else if (known === "/foundations") {
+      focus = renderFoundations(path.slice(13), params.get("t"));
+      title = "Foundations · " + L.name;
+    } else renderHome();
+    renderPager(known);
+    renderToc();
+    observe(article);
+    document.querySelectorAll(".lx-nav a").forEach((link) => {
+      if (link.dataset.route === known) link.setAttribute("aria-current", "page"); else link.removeAttribute("aria-current");
+    });
+    document.title = title;
+    $("lx-shell").classList.remove("lx-menu");
+    $("lx-menu").setAttribute("aria-expanded", "false");
+    window.scrollTo(0, 0);
+    if (focus) setTimeout(() => {
+      focus.scrollIntoView({ block: focus.tagName === "H2" ? "start" : "center" });
+      if (focus.tagName !== "H2") { focus.classList.remove("lx-flash"); void focus.offsetWidth; focus.classList.add("lx-flash"); }
+    }, 0);
+  }
+
+  $("lx-menu").addEventListener("click", (event) => {
+    const open = $("lx-shell").classList.toggle("lx-menu");
+    event.currentTarget.setAttribute("aria-expanded", String(open));
+  });
+  $("lx-name").textContent = L.name;
+  $("lx-top-name").textContent = L.name;
+  $("lx-sub").textContent = `${plural(components.length, "component")} · ${plural(totalVariants, "variant")}`;
+  buildNav();
+  applyView();
+  applyMode();
+  window.addEventListener("hashchange", render);
+  render();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitAll);
+})();
+</script>
+</body>
+</html>
