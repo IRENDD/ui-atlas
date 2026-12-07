@@ -1,2 +1,2 @@
 # The site templates are mostly inline JavaScript and CSS; keep them out of the language stats.
-assets/*.html linguist-detectable=false
+assets/*.html linguist-vendored linguist-detectable=false
